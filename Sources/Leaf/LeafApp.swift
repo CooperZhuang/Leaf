@@ -45,8 +45,12 @@ struct LeafApp: App {
 private struct LeafMainContent: View {
     let services: AppServices
     @AppStorage(AppAppearanceMode.storageKey) private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
+    @AppStorage(AppAppearanceMode.autoDarkStorageKey) private var autoDarkRaw = AppAppearanceMode.graphite.rawValue
     private var appearanceMode: AppAppearanceMode {
         AppAppearanceMode(rawValue: appearanceRaw) ?? .defaultMode
+    }
+    private var autoDarkMode: AppAppearanceMode {
+        AppAppearanceMode(rawValue: autoDarkRaw) ?? .graphite
     }
     var body: some View {
         RootView()
@@ -63,7 +67,7 @@ private struct LeafMainContent: View {
                 minHeight: LeafWindowLayout.minimumSize.height,
                 alignment: .topLeading
             )
-            .modifier(PreferredAppearance(mode: appearanceMode))
+            .modifier(PreferredAppearance(mode: appearanceMode, autoDark: autoDarkMode))
             .background(MainWindowRegistration())
     }
 }
@@ -377,9 +381,13 @@ private struct StatusBarPanelHost: View {
     let onHeightChange: @MainActor (CGFloat) -> Void
     @State private var contentHeight: CGFloat = 460
     @AppStorage(AppAppearanceMode.storageKey) private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
+    @AppStorage(AppAppearanceMode.autoDarkStorageKey) private var autoDarkRaw = AppAppearanceMode.graphite.rawValue
 
     private var appearanceMode: AppAppearanceMode {
         AppAppearanceMode(rawValue: appearanceRaw) ?? .defaultMode
+    }
+    private var autoDarkMode: AppAppearanceMode {
+        AppAppearanceMode(rawValue: autoDarkRaw) ?? .graphite
     }
 
     var body: some View {
@@ -392,7 +400,7 @@ private struct StatusBarPanelHost: View {
                 .environmentObject(services.screenCleaning)
                 .environmentObject(services.screenUtility)
                 .environmentObject(services.volumeEject)
-                .modifier(PreferredAppearance(mode: appearanceMode))
+                .modifier(PreferredAppearance(mode: appearanceMode, autoDark: autoDarkMode))
                 .background {
                     GeometryReader { proxy in
                         Color.clear.preference(key: MenuPanelHeightPreferenceKey.self, value: proxy.size.height)
@@ -426,6 +434,14 @@ private struct MenuPanelHeightPreferenceKey: PreferenceKey {
 /// `LeafHostingWindow` windows resolve the chosen theme immediately.
 private struct PreferredAppearance: ViewModifier {
     let mode: AppAppearanceMode
+    let autoDark: AppAppearanceMode
+    @Environment(\.colorScheme) private var environmentScheme
+
+    private var resolvedTheme: AppAppearanceMode {
+        AppAppearanceMode.resolvedTheme(stored: mode,
+                                        autoDark: autoDark,
+                                        systemIsDark: environmentScheme == .dark)
+    }
 
     func body(content: Content) -> some View {
         Group {
@@ -436,12 +452,16 @@ private struct PreferredAppearance: ViewModifier {
             }
         }
         // Palette colors are dynamic NSColors that read the stored appearance
-        // while drawing; rebuilding the subtree makes a switch between the two
-        // dark themes repaint every surface with the new palette.
-        .id(mode)
+        // while drawing; rebuilding the subtree makes a switch between themes
+        // (including a system appearance change while following the system)
+        // repaint every surface with the new palette.
+        .id(resolvedTheme)
         .onAppear { mode.applyToApplication() }
         .onChange(of: mode) { _, newMode in
             newMode.applyToApplication()
+        }
+        .onChange(of: resolvedTheme) { _, _ in
+            mode.applyToApplication()
         }
     }
 }

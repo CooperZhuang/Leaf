@@ -84,7 +84,7 @@ struct LeafWindowBackground: View {
             .overlay {
                 ZStack {
                     RadialGradient(
-                        colors: [ForestPalette.moss.opacity(0.28), .clear],
+                        colors: [ForestPalette.windowAuraMoss.opacity(0.28), .clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: 270
@@ -92,7 +92,7 @@ struct LeafWindowBackground: View {
                     .frame(width: 540, height: 540)
                     .offset(x: -260, y: -200)
                     RadialGradient(
-                        colors: [ForestPalette.leafGold.opacity(0.22), .clear],
+                        colors: [ForestPalette.windowAuraGold.opacity(0.22), .clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: 230
@@ -100,7 +100,7 @@ struct LeafWindowBackground: View {
                     .frame(width: 460, height: 460)
                     .offset(x: 300, y: 60)
                     RadialGradient(
-                        colors: [ForestPalette.forest.opacity(0.16), .clear],
+                        colors: [ForestPalette.windowAuraForest.opacity(0.16), .clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: 300
@@ -108,7 +108,7 @@ struct LeafWindowBackground: View {
                     .frame(width: 600, height: 600)
                     .offset(x: -40, y: 360)
                     LinearGradient(
-                        colors: [ForestPalette.forest.opacity(0.06), .clear, ForestPalette.moss.opacity(0.08)],
+                        colors: [ForestPalette.windowAuraForest.opacity(0.06), .clear, ForestPalette.windowAuraMoss.opacity(0.08)],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )

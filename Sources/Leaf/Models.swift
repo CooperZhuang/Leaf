@@ -188,8 +188,11 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable {
     case graphite
 
     static let storageKey = "leaf.appearance"
-    /// Neutral graphite dark theme. Used when no appearance has been chosen yet.
+    static let autoDarkStorageKey = "leaf.autoDarkTheme"
+    /// Neutral graphite dark theme (月夜松林 / Moonlit Pines). Used when no appearance has been chosen yet.
     static let defaultMode: AppAppearanceMode = .graphite
+    /// Themes that can back the dark half of "follow system".
+    static let autoDarkOptions: [AppAppearanceMode] = [.graphite, .dark]
 
     var id: String { rawValue }
 
@@ -213,6 +216,22 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable {
         AppAppearanceMode(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .defaultMode
     }
 
+    static var storedAutoDark: AppAppearanceMode {
+        guard let raw = UserDefaults.standard.string(forKey: autoDarkStorageKey),
+              let mode = AppAppearanceMode(rawValue: raw),
+              autoDarkOptions.contains(mode) else { return .graphite }
+        return mode
+    }
+
+    /// Single resolver for the outcome of the appearance setting.
+    static func resolvedTheme(stored: AppAppearanceMode,
+                              autoDark: AppAppearanceMode,
+                              systemIsDark: Bool) -> AppAppearanceMode {
+        guard stored == .system else { return stored }
+        guard systemIsDark else { return .light }
+        return autoDarkOptions.contains(autoDark) ? autoDark : .graphite
+    }
+
     @MainActor
     func applyToApplication() {
         NSApp?.appearance = nsAppearance
@@ -233,12 +252,19 @@ enum LeafThemeRuntime {
     /// menu-bar popover resolve the same palette even when they are hosted
     /// separately and never share an environment.
     static var mode: AppAppearanceMode {
-        AppAppearanceMode(rawValue: UserDefaults.standard.string(forKey: AppAppearanceMode.storageKey) ?? "")
-            ?? .defaultMode
+        AppAppearanceMode.stored
+    }
+
+    static var autoDarkTheme: AppAppearanceMode {
+        AppAppearanceMode.storedAutoDark
     }
 
     static func variant(for appearance: NSAppearance) -> LeafPaletteVariant {
-        switch mode {
+        let systemIsDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let resolved = AppAppearanceMode.resolvedTheme(stored: mode,
+                                                       autoDark: autoDarkTheme,
+                                                       systemIsDark: systemIsDark)
+        switch resolved {
         case .light:
             return .light
         case .dark:
@@ -246,8 +272,7 @@ enum LeafThemeRuntime {
         case .graphite:
             return .graphite
         case .system:
-            let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return dark ? .graphite : .light
+            return systemIsDark ? .graphite : .light
         }
     }
 }
@@ -262,9 +287,8 @@ enum ForestPalette {
     static let straw = adaptive(light: (0.72, 0.55, 0.28), dark: (0.86, 0.69, 0.39))
     static let clay = adaptive(light: (0.68, 0.39, 0.27), dark: (0.84, 0.55, 0.39))
     static let lowBattery = Color(red: 0.90, green: 0.20, blue: 0.24)
-    // Light mode is a pale sage wash, fully opaque at the panel so the tint is
-    // the one we choose rather than whatever the wallpaper adds. Emerald Grove
-    // is the green-tinted forest dark; Graphite is the neutral dark theme.
+    // Light mode is a pale sage wash. Emerald Grove is the green-tinted forest
+    // dark; Graphite is the neutral dark theme (月夜松林 / Moonlit Pines).
     static let window = surface(light: (0.925, 0.945, 0.905),
                                 forest: (0.105, 0.17, 0.125),
                                 graphite: (0.067, 0.067, 0.071))
@@ -280,6 +304,18 @@ enum ForestPalette {
     static let menuCard = surface(light: (1.0, 1.0, 1.0),
                                   forest: (0.205, 0.285, 0.22),
                                   graphite: (0.117, 0.117, 0.121))
+    /// Soft background glows behind the window. Forest keeps its green/gold
+    /// pools; Moonlit Pines swaps them for cool moonlight grays so the neutral
+    /// dark theme does not pick up a green wash.
+    static let windowAuraMoss = surface(light: (0.48, 0.57, 0.39),
+                                        forest: (0.68, 0.79, 0.51),
+                                        graphite: (0.40, 0.45, 0.53))
+    static let windowAuraGold = surface(light: (0.83, 0.70, 0.32),
+                                        forest: (0.91, 0.79, 0.43),
+                                        graphite: (0.38, 0.42, 0.50))
+    static let windowAuraForest = surface(light: (0.24, 0.34, 0.25),
+                                          forest: (0.52, 0.70, 0.53),
+                                          graphite: (0.32, 0.36, 0.43))
     static let border = Color.primary.opacity(0.09)
     static let sky = adaptive(light: (0.40, 0.60, 0.76), dark: (0.55, 0.73, 0.89))
     static let ember = adaptive(light: (0.80, 0.58, 0.34), dark: (0.91, 0.68, 0.42))

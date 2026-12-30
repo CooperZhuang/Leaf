@@ -471,9 +471,11 @@ struct HistoryPage: View {
 /// slightly larger radius. Avoid stacking a material blur on every small card.
 struct MenuCardSurface: ViewModifier {
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         content
-            .background(ForestPalette.menuCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.13), lineWidth: 0.5))
+            .background(ForestPalette.menuCard.opacity(0.35), in: shape)
+            .background(.regularMaterial, in: shape)
+            .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 0.5))
     }
 }
 
@@ -539,7 +541,6 @@ struct MenuBarPanel: View {
         .padding(.vertical, LeafMenuPanelLayout.verticalPadding)
         .frame(width: LeafMenuPanelLayout.width)
         .fixedSize(horizontal: false, vertical: true)
-        .modifier(MenuWindowSurface())
         .onDisappear { showsBatteryHarbor = false }
     }
 
@@ -1244,38 +1245,32 @@ private struct MenuIconTile: View {
 private struct MenuFooterButtonStyle: ButtonStyle {
     var prominent = false
 
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .font(.system(size: 10, weight: .medium))
             .foregroundStyle(prominent ? ForestPalette.moss : ForestPalette.secondaryInk)
             .padding(.horizontal, 10).frame(height: 24)
-            .background {
-                if prominent {
-                    Capsule().fill(ForestPalette.moss.opacity(configuration.isPressed ? 0.22 : 0.12))
-                } else if configuration.isPressed {
-                    Capsule().fill(Color.primary.opacity(0.08))
-                }
-            }
             .contentShape(Capsule())
-    }
-}
-
-/// Supply one background to the native window. The linked SDK must match the
-/// current SDK so AppKit supplies current window geometry and control styling.
-private struct MenuWindowSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(macOS 15.0, *) {
-            // The container background is ignored inside the AppKit popover
-            // host, which left the green dark theme sitting on a neutral
-            // system material. Paint the theme surface directly instead so
-            // every palette controls its own panel background.
-            content
-                .background(ForestPalette.window)
-                .containerBackground(for: .window) {
-                    Rectangle().fill(ForestPalette.window)
-                }
+        if #available(macOS 26.0, *) {
+            if prominent {
+                label
+                    .background(ForestPalette.moss.opacity(0.28), in: Capsule())
+                    .glassEffect(.regular.interactive(), in: Capsule())
+                    .opacity(configuration.isPressed ? 0.82 : 1)
+            } else {
+                label
+                    .background(configuration.isPressed ? Color.primary.opacity(0.08) : Color.clear, in: Capsule())
+            }
         } else {
-            content.background(ForestPalette.window)
+            label
+                .background {
+                    if prominent {
+                        Capsule().fill(ForestPalette.moss.opacity(configuration.isPressed ? 0.22 : 0.12))
+                    } else if configuration.isPressed {
+                        Capsule().fill(Color.primary.opacity(0.08))
+                    }
+                }
         }
     }
 }

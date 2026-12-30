@@ -44,6 +44,7 @@ struct SettingsPage: View {
     @AppStorage("showMenuBarItem") private var showMenuBarItem = true
     @AppStorage("showMenuBarMetrics") private var showMenuBarMetrics = true
     @AppStorage("leaf.appearance") private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
+    @AppStorage(AppAppearanceMode.autoDarkStorageKey) private var autoDarkRaw = AppAppearanceMode.graphite.rawValue
     @AppStorage("menu.showProcessor") private var showMenuProcessor = true
     @AppStorage("menu.showMemory") private var showMenuMemory = true
     @AppStorage("menu.showDisk") private var showMenuDisk = true
@@ -122,11 +123,19 @@ struct SettingsPage: View {
                 Picker(tr("外观"), selection: $appearanceRaw) {
                     Text(tr("跟随系统")).tag(AppAppearanceMode.system.rawValue)
                     Text(tr("林间晨曦")).tag(AppAppearanceMode.light.rawValue)
-                    Text(tr("深色")).tag(AppAppearanceMode.graphite.rawValue)
+                    Text(tr("月夜松林")).tag(AppAppearanceMode.graphite.rawValue)
                     Text(tr("绿野仙踪")).tag(AppAppearanceMode.dark.rawValue)
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel(tr("应用外观"))
+                if appearanceRaw == AppAppearanceMode.system.rawValue {
+                    Picker(tr("深色时"), selection: $autoDarkRaw) {
+                        Text(tr("月夜松林")).tag(AppAppearanceMode.graphite.rawValue)
+                        Text(tr("绿野仙踪")).tag(AppAppearanceMode.dark.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel(tr("深色时"))
+                }
                 Toggle(isOn: Binding(get: { preferences.loginStatus == .enabled }, set: preferences.setLoginEnabled)) {
                     rowLabel(tr("登录时打开 Leaf"), tr("在登录 Mac 后自动启动。"))
                 }.toggleStyle(.switch).controlSize(.small).accessibilityLabel(tr("登录时打开 Leaf"))

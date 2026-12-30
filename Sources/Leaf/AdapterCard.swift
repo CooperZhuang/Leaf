@@ -181,7 +181,7 @@ struct AdapterChargerCard: View {
         }
         .padding(embedded ? 10 : 14)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .modifier(GlassCardSurface(cornerRadius: embedded ? 12 : 14, tint: ForestPalette.moss, usesGlass: false))
+        .modifier(GlassCardSurface(cornerRadius: embedded ? 12 : 14, tint: ForestPalette.moss))
         .sheet(isPresented: $showsEditor) {
             AdapterEditorSheet(identity: identity)
         }

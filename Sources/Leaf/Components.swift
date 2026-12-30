@@ -84,22 +84,16 @@ private struct ForestHeroLandscape: View {
 struct GlassCardSurface: ViewModifier {
     var cornerRadius: CGFloat = 14
     var tint: Color?
-    var usesGlass: Bool = true
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if #available(macOS 26.0, *), usesGlass {
-            content
-                // A thin scrim between the type and the glass keeps the small
-                // 9–10pt labels readable, the way system glass cards do.
-                .background((tint ?? ForestPalette.card).opacity(0.34), in: shape)
-                .glassEffect(.regular, in: shape)
-                .overlay(shape.strokeBorder(.white.opacity(0.28), lineWidth: 0.8))
-        } else {
-            content
-                .background(ForestPalette.card, in: shape)
-                .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 1))
-        }
+        // Content-layer surfaces use standard materials, never Liquid Glass.
+        // The material resolves light/dark and accessibility settings itself;
+        // the palette tint only keeps the forest/moonlit color identity.
+        content
+            .background((tint ?? ForestPalette.card).opacity(tint == nil ? 0.34 : 0.22), in: shape)
+            .background(.regularMaterial, in: shape)
+            .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 1))
     }
 }
 
@@ -338,7 +332,8 @@ struct EqualHeightColumns: Layout {
     }
 }
 
-struct LeafSegments<ID: Hashable>: View {    @Binding var selection: ID
+struct LeafSegments<ID: Hashable>: View {
+    @Binding var selection: ID
     let choices: [LeafChoice<ID>]
     var isEnabled = true
 
@@ -354,7 +349,17 @@ struct LeafSegments<ID: Hashable>: View {    @Binding var selection: ID
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                         .frame(height: 28)
-                        .background(selected ? ForestPalette.forest : Color.clear, in: RoundedRectangle(cornerRadius: 12))
+                        .background {
+                            if selected {
+                                if #available(macOS 26.0, *) {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(ForestPalette.forest.opacity(0.85))
+                                } else {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(ForestPalette.forest)
+                                }
+                            }
+                        }
                 }
                 .buttonStyle(.plain)
                 .disabled(!isEnabled)
@@ -362,31 +367,65 @@ struct LeafSegments<ID: Hashable>: View {    @Binding var selection: ID
             }
         }
         .padding(3)
-        .background(ForestPalette.fog.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ForestPalette.border, lineWidth: 1))
+        .background {
+            if #available(macOS 26.0, *) {
+                Color.clear.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            } else {
+                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ForestPalette.fog.opacity(0.8))
+            }
+        }
+        .overlay {
+            if #available(macOS 26.0, *) {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(ForestPalette.border, lineWidth: 0.5)
+            } else {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(ForestPalette.border, lineWidth: 1)
+            }
+        }
         .opacity(isEnabled ? 1 : 0.55)
     }
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.white)
             .padding(.horizontal, 17).frame(height: 36)
-            .background(ForestPalette.forest.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule())
             .contentShape(Capsule())
+        if #available(macOS 26.0, *) {
+            label
+                // A colored primary action keeps its brand tint under the glass;
+                // glassEffect's own tint is too faint in dark appearances.
+                .background(ForestPalette.forest.opacity(0.78), in: Capsule())
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .opacity(configuration.isPressed ? 0.82 : 1)
+        } else {
+            label
+                .background(ForestPalette.forest.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule())
+        }
     }
 }
 
 struct SecondaryButtonStyle: ButtonStyle {
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .font(.system(size: 10, weight: .medium))
             .foregroundStyle(ForestPalette.ink)
             .padding(.horizontal, 12).frame(height: 28)
-            .background(ForestPalette.fog.opacity(configuration.isPressed ? 0.55 : 1), in: Capsule())
-            .overlay(Capsule().stroke(ForestPalette.border, lineWidth: 1))
+            .contentShape(Capsule())
+        if #available(macOS 26.0, *) {
+            label
+                .glassEffect(.regular.interactive(), in: Capsule())
+                .opacity(configuration.isPressed ? 0.82 : 1)
+        } else {
+            label
+                .background(ForestPalette.fog.opacity(configuration.isPressed ? 0.55 : 1), in: Capsule())
+                .overlay(Capsule().stroke(ForestPalette.border, lineWidth: 1))
+        }
     }
 }
 
