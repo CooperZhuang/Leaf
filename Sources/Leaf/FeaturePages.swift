@@ -600,18 +600,29 @@ struct MenuBarPanel: View {
                 if showMenuProcesses, !model.processRecords.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(tr("高占用进程")).leafFont(.footnote, weight: .semibold).foregroundStyle(ForestPalette.secondaryInk)
-                        ForEach(Array(model.processRecords.prefix(5)), id: \.stableID) { process in
-                            HStack(spacing: 8) {
-                                ProcessIcon(pid: process.id, identity: process.identity)
-                                Text(process.name).lineLimit(1).leafFont(.caption)
-                                Spacer(minLength: 8)
-                                Text(formattedMemory(process.memoryBytes)).leafFont(.micro, design: .monospaced).foregroundStyle(ForestPalette.secondaryInk)
-                                Text(CPUReadout.percentText(process.cpuPercent) + "%").leafFont(.caption, weight: .semibold, design: .monospaced).frame(width: 48, alignment: .trailing)
-                                ProcessStopButton(record: process)
+                        VStack(spacing: 2) {
+                            ForEach(Array(model.processRecords.prefix(5)), id: \.stableID) { process in
+                                HStack(spacing: 8) {
+                                    ProcessIcon(pid: process.id, identity: process.identity)
+                                    Text(process.name)
+                                        .lineLimit(1)
+                                        .leafFont(.footnote, weight: .medium)
+                                    Spacer(minLength: 8)
+                                    Text(formattedMemory(process.memoryBytes))
+                                        .leafFont(.caption, design: .monospaced)
+                                        .foregroundStyle(ForestPalette.secondaryInk)
+                                        .frame(width: 54, alignment: .trailing)
+                                    Text(CPUReadout.percentText(process.cpuPercent) + "%")
+                                        .leafFont(.footnote, weight: .semibold, design: .monospaced)
+                                        .frame(width: 40, alignment: .trailing)
+                                    ProcessStopButton(record: process, size: 24)
+                                }
+                                .frame(height: 24)
                             }
                         }
                     }
-                    .padding(10)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
                     .modifier(MenuCardSurface())
                 }
                 if !hasSelectedMenuContent {

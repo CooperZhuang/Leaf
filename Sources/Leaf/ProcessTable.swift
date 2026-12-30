@@ -160,6 +160,7 @@ struct StatusProcessTable: View {
 struct ProcessStopButton: View {
     @EnvironmentObject private var model: LeafModel
     let record: ProcessRecord
+    var size: CGFloat = 28
     @State private var pending: ProcessInspection?
     @State private var error: String?
     private var stopping: Bool { record.identity.map { model.stoppingProcesses.contains($0) } ?? false }
@@ -201,7 +202,7 @@ struct ProcessStopButton: View {
             } catch { self.error = (error as? ProcessActionError)?.message ?? error.localizedDescription }
         } label: {
             Group { if stopping { ProgressView().controlSize(.mini) } else { Image(systemName: "xmark") } }
-                .leafFont(.caption, weight: .semibold).frame(width: 28, height: 28)
+                .leafFont(.caption, weight: .semibold).frame(width: size, height: size)
         }.buttonStyle(.plain)
             .disabled(stopping || !ProcessActions.mayOfferStop(record))
             .accessibilityLabel(tr("请求退出或结束") + " " + record.name)
