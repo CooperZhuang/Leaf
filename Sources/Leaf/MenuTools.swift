@@ -9,7 +9,7 @@ enum MenuTool: String, CaseIterable, Identifiable {
     case pixelRefresh
     case colorInspection
     case eject
-    case volume
+    case clamshell
     case appearance
 
     static let storageKey = "menu.tools"
@@ -26,7 +26,7 @@ enum MenuTool: String, CaseIterable, Identifiable {
         case .pixelRefresh: tr("屏幕刷新")
         case .colorInspection: tr("颜色检查")
         case .eject: tr("推出")
-        case .volume: tr("音量")
+        case .clamshell: tr("合盖常亮")
         case .appearance: tr("外观")
         }
     }
@@ -69,36 +69,49 @@ struct MenuToolsSettingsSection: View {
 
     var body: some View {
         Section(tr("快捷工具")) {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
                 ForEach(0..<MenuTool.columnCount, id: \.self) { column in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(spacing: 6) {
                         Text(String(format: tr("第 %d 列"), column + 1))
                             .leafFont(.caption)
                             .foregroundStyle(ForestPalette.secondaryInk)
-                        Picker(tr("快捷工具"), selection: binding(for: column)) {
+                        Menu {
                             ForEach(MenuTool.allCases) { tool in
-                                Text(tool.title).tag(tool)
+                                Button {
+                                    assign(tool, to: column)
+                                } label: {
+                                    if MenuTool.slots(from: raw)[column] == tool {
+                                        Label(tool.title, systemImage: "checkmark")
+                                    } else {
+                                        Text(tool.title)
+                                    }
+                                }
                             }
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(MenuTool.slots(from: raw)[column].title)
+                                    .leafFont(.callout)
+                                    .foregroundStyle(ForestPalette.ink)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .leafFont(.caption, weight: .semibold)
+                                    .foregroundStyle(ForestPalette.secondaryInk)
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
                         .accessibilityLabel(tr("快捷工具") + " \(column + 1)")
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
     }
 
-    private func binding(for column: Int) -> Binding<MenuTool> {
-        Binding(
-            get: { MenuTool.slots(from: raw)[column] },
-            set: { tool in
-                let current = MenuTool.slots(from: raw)
-                raw = MenuTool.encode(MenuTool.assigning(tool, to: column, in: current))
-            }
-        )
+    private func assign(_ tool: MenuTool, to column: Int) {
+        let current = MenuTool.slots(from: raw)
+        raw = MenuTool.encode(MenuTool.assigning(tool, to: column, in: current))
     }
 }
 
@@ -143,41 +156,6 @@ struct MenuAwakePopover: View {
         .foregroundStyle(ForestPalette.ink)
         .padding(10)
         .frame(width: 176)
-    }
-}
-
-struct MenuVolumePopover: View {
-    @ObservedObject private var volume = SystemVolumeController.shared
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if volume.isAvailable {
-                HStack(spacing: 8) {
-                    Text(volume.outputDeviceName ?? tr("系统音量"))
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    Text("\(Int(volume.volume))%")
-                        .monospacedDigit()
-                }
-                .leafFont(.footnote, weight: .medium)
-                Slider(value: Binding(get: { volume.volume }, set: { volume.setVolume($0) }), in: 0...100, step: 1)
-                    .tint(ForestPalette.forest)
-                    .accessibilityLabel(tr("音量"))
-                Toggle(isOn: Binding(get: { volume.isMuted }, set: { volume.setMuted($0) })) {
-                    Text(tr("静音"))
-                }
-                .toggleStyle(.switch)
-                .controlSize(.small)
-            } else {
-                Text(tr("未检测到可调音量的输出设备。"))
-                    .leafFont(.footnote)
-                    .foregroundStyle(ForestPalette.secondaryInk)
-            }
-        }
-        .foregroundStyle(ForestPalette.ink)
-        .padding(10)
-        .frame(width: 200)
-        .onAppear { volume.refresh() }
     }
 }
 

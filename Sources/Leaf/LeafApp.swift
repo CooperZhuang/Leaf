@@ -217,10 +217,9 @@ final class StatusBarItemController: NSObject, NSPopoverDelegate {
 
     private func syncLeafItem(hasMetrics: Bool) {
         let explicitLeaf = UserDefaults.standard.object(forKey: "showMenuBarItem") as? Bool ?? true
-        let menuBarOnly = UserDefaults.standard.bool(forKey: MenuBarOnlyController.storageKey)
-        // The metrics item replaces the leaf by default. Keep the leaf as a
-        // fallback when no metric can be shown so the panel stays reachable.
-        let shouldShow = explicitLeaf || menuBarOnly || !hasMetrics
+        // The leaf icon follows the user's setting. Only when no metrics item
+        // can be shown does it stay as the fallback entry to the panel.
+        let shouldShow = StatusBarItemVisibility.showsLeafIcon(explicitLeaf: explicitLeaf, hasMetrics: hasMetrics)
         guard shouldShow else {
             // Nothing to remove when the leaf is already hidden. Do not touch
             // the popover here: this method runs on every live data refresh.
@@ -374,6 +373,14 @@ final class StatusBarItemController: NSObject, NSPopoverDelegate {
     }
 }
 
+enum StatusBarItemVisibility {
+    /// The leaf icon is optional while the metrics item exists; without a
+    /// metrics item it must remain so the menu panel stays reachable.
+    static func showsLeafIcon(explicitLeaf: Bool, hasMetrics: Bool) -> Bool {
+        explicitLeaf || !hasMetrics
+    }
+}
+
 @MainActor
 private struct StatusBarPanelHost: View {
     let services: AppServices
@@ -397,6 +404,7 @@ private struct StatusBarPanelHost: View {
                 .environmentObject(services.model)
                 .environmentObject(LanguageStore.shared)
                 .environmentObject(services.awake)
+                .environmentObject(services.clamshellAwake)
                 .environmentObject(services.screenCleaning)
                 .environmentObject(services.screenUtility)
                 .environmentObject(services.volumeEject)

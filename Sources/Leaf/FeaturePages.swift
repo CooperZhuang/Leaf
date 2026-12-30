@@ -1126,7 +1126,7 @@ private struct MenuActionGrid: View {
     @EnvironmentObject private var screenCleaning: ScreenCleaningController
     @EnvironmentObject private var screenUtility: ScreenUtilityController
     @EnvironmentObject private var eject: VolumeEjectController
-    @ObservedObject private var volume = SystemVolumeController.shared
+    @EnvironmentObject private var clamshell: ClamshellSleepController
     @ObservedObject private var coreBrightness = LeafCoreBrightnessService.shared
     @AppStorage("leaf.cleanScreenSeconds") private var cleaningSeconds = 120
     @AppStorage(MenuTool.storageKey) private var menuToolsRaw = MenuTool.defaultRaw
@@ -1147,7 +1147,7 @@ private struct MenuActionGrid: View {
                 }
                 .leafFont(.micro).foregroundStyle(ForestPalette.secondaryInk)
             }
-            if let message = screenCleaning.message {
+            if let message = screenCleaning.message ?? clamshell.message {
                 Text(message)
                     .leafFont(.micro)
                     .foregroundStyle(ForestPalette.secondaryInk)
@@ -1232,14 +1232,23 @@ private struct MenuActionGrid: View {
                 }
                 .leafFont(.callout).foregroundStyle(ForestPalette.ink).padding(8).frame(minWidth: 140)
             }
-        case .volume:
-            MenuPopoverTile(title: tool.title,
-                            symbol: volume.isMuted ? "speaker.slash.fill" : (volume.volume == 0 ? "speaker.slash" : "speaker.wave.2.fill"),
-                            tint: volume.isMuted ? ForestPalette.clay : ForestPalette.sky,
-                            active: volume.isMuted,
-                            showsChevron: true) {
-                MenuVolumePopover()
+        case .clamshell:
+            Button {
+                if clamshell.isActive {
+                    clamshell.stop()
+                } else if clamshell.systemSleepDisabled {
+                    clamshell.restoreSystemSleepWithAuth()
+                } else {
+                    clamshell.start()
+                }
+            } label: {
+                MenuIconTile(title: tool.title,
+                             symbol: "laptopcomputer",
+                             tint: ForestPalette.ember,
+                             active: clamshell.isActive || clamshell.systemSleepDisabled)
             }
+            .buttonStyle(.plain)
+            .disabled(clamshell.isBusy)
         case .appearance:
             MenuPopoverTile(title: tool.title,
                             symbol: coreBrightness.darkModeEnabled ? "moon.fill" : "moon",

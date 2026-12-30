@@ -180,10 +180,9 @@ struct SettingsPage: View {
     private var menuBarOnlyToggle: some View {
         Toggle(isOn: Binding(get: { menuBarOnly }, set: { enabled in
             menuBarOnly = enabled
-            if enabled { showMenuBarItem = true }
             MenuBarOnlyController.shared.apply(enabled)
         })) {
-            rowLabel(tr("仅菜单栏运行"), tr("隐藏 Dock 图标和主窗口；可从菜单栏卡片打开主窗口。"))
+            rowLabel(tr("仅菜单栏运行"), tr("隐藏 Dock 图标和主窗口；可从菜单栏面板打开主窗口。"))
         }
         .toggleStyle(.switch).controlSize(.small)
         .accessibilityLabel(tr("仅菜单栏运行"))
@@ -191,12 +190,11 @@ struct SettingsPage: View {
 
     private var menuBarVisibilityToggle: some View {
         Toggle(isOn: $showMenuBarItem) {
-            rowLabel(tr("显示 Leaf 叶子图标"), tr("默认由合并监控图标替代；开启后在旁边额外显示叶子图标。"))
+            rowLabel(tr("显示 Leaf 叶子图标"), tr("在监控图标旁显示 Leaf 叶子图标；两者都关闭时仍会保留叶子图标入口。"))
         }
         .toggleStyle(.switch)
         .controlSize(.small)
         .accessibilityLabel(tr("显示 Leaf 叶子图标"))
-        .disabled(menuBarOnly)
     }
 
     private var menuSettings: some View {
