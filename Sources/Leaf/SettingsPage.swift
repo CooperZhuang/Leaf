@@ -209,6 +209,7 @@ struct SettingsPage: View {
                 }.toggleStyle(.switch).controlSize(.small).accessibilityLabel(tr("菜单栏显示实时指标"))
             }
             StatusBarSettingsSection()
+            MenuToolsSettingsSection()
             Section(tr("状态卡片内容")) {
                 Text(tr("选择在菜单栏面板中显示的信息。"))
                     .leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk)

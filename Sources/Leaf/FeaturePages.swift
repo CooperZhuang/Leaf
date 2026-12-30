@@ -1126,50 +1126,18 @@ private struct MenuActionGrid: View {
     @EnvironmentObject private var screenCleaning: ScreenCleaningController
     @EnvironmentObject private var screenUtility: ScreenUtilityController
     @EnvironmentObject private var eject: VolumeEjectController
-    @AppStorage("leaf.awakeMode") private var awakeMode = AwakeMode.display.rawValue
+    @ObservedObject private var volume = SystemVolumeController.shared
+    @ObservedObject private var coreBrightness = LeafCoreBrightnessService.shared
+    @AppStorage("leaf.cleanScreenSeconds") private var cleaningSeconds = 120
+    @AppStorage(MenuTool.storageKey) private var menuToolsRaw = MenuTool.defaultRaw
+
+    private var tools: [MenuTool] { MenuTool.slots(from: menuToolsRaw) }
 
     var body: some View {
         VStack(spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 12) {
-                MenuPopoverTile(title: tr("常亮"), symbol: awake.isActive ? "sun.max.fill" : "sun.max", tint: ForestPalette.straw, active: awake.isActive, showsChevron: true) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach([15, 30, 60, 120], id: \.self) { minutes in
-                            Button(String(format: tr("%d 分钟"), minutes)) {
-                                awake.start(duration: Double(minutes * 60), mode: AwakeMode(rawValue: awakeMode) ?? .display)
-                            }.buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
-                        }
-                        Button(tr("一直保持")) { awake.start(duration: nil, mode: AwakeMode(rawValue: awakeMode) ?? .display) }
-                            .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
-                        if awake.isActive {
-                            Button(tr("停止常亮")) { awake.stop() }
-                                .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
-                        }
-                    }
-                    .leafFont(.callout).foregroundStyle(ForestPalette.ink).padding(8).frame(width: 140)
-                }
-                Button {
-                    if screenUtility.isPixelRefreshActive { screenUtility.stop() }
-                    else { screenUtility.startPixelRefresh() }
-                } label: {
-                    MenuIconTile(title: tr("屏幕刷新"), symbol: "sparkles", tint: ForestPalette.moss, active: screenUtility.isPixelRefreshActive)
-                }
-                .buttonStyle(.plain)
-                .disabled(!screenUtility.isPixelRefreshActive && (awake.isActive || screenCleaning.isActive || screenUtility.isInspectionActive))
-                MenuPopoverTile(title: tr("推出"), symbol: "externaldrive.fill", tint: ForestPalette.clay, active: eject.isEjecting, showsChevron: true) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        if eject.volumes.isEmpty {
-                            Text(tr("没有可推出的磁盘")).leafFont(.callout).foregroundStyle(ForestPalette.secondaryInk)
-                        }
-                        ForEach(eject.volumes) { volume in
-                            Button(volume.name) { Task { await eject.eject([volume]) } }
-                                .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
-                        }
-                        if eject.volumes.count > 1 {
-                            Button(tr("全部推出")) { Task { await eject.eject(eject.volumes) } }
-                                .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
-                        }
-                    }
-                    .leafFont(.callout).foregroundStyle(ForestPalette.ink).padding(8).frame(minWidth: 140)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: MenuTool.columnCount), spacing: 8) {
+                ForEach(tools) { tool in
+                    toolTile(tool)
                 }
             }
             if awake.isActive {
@@ -1179,10 +1147,108 @@ private struct MenuActionGrid: View {
                 }
                 .leafFont(.micro).foregroundStyle(ForestPalette.secondaryInk)
             }
+            if let message = screenCleaning.message {
+                Text(message)
+                    .leafFont(.micro)
+                    .foregroundStyle(ForestPalette.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .padding(10)
         .modifier(MenuCardSurface())
-        .onAppear { eject.refresh() }
+        .onAppear {
+            eject.refresh()
+            coreBrightness.refresh()
+        }
+    }
+
+    @ViewBuilder
+    private func toolTile(_ tool: MenuTool) -> some View {
+        switch tool {
+        case .awake:
+            MenuPopoverTile(title: tool.title,
+                            symbol: awake.isActive ? "sun.max.fill" : "sun.max",
+                            tint: ForestPalette.straw,
+                            active: awake.isActive,
+                            showsChevron: true) {
+                MenuAwakePopover(awake: awake)
+            }
+        case .screenCleaning:
+            Button {
+                if screenCleaning.isActive { screenCleaning.stop() }
+                else { screenCleaning.start(duration: cleaningSeconds == 0 ? nil : Double(cleaningSeconds)) }
+            } label: {
+                MenuIconTile(title: tool.title,
+                             symbol: "display",
+                             tint: ForestPalette.sky,
+                             active: screenCleaning.isActive)
+            }
+            .buttonStyle(.plain)
+            .disabled(!screenCleaning.isActive && screenUtility.mode != nil)
+        case .pixelRefresh:
+            Button {
+                if screenUtility.isPixelRefreshActive { screenUtility.stop() }
+                else { screenUtility.startPixelRefresh() }
+            } label: {
+                MenuIconTile(title: tool.title,
+                             symbol: "sparkles",
+                             tint: ForestPalette.moss,
+                             active: screenUtility.isPixelRefreshActive)
+            }
+            .buttonStyle(.plain)
+            .disabled(!screenUtility.isPixelRefreshActive && (awake.isActive || screenCleaning.isActive || screenUtility.isInspectionActive))
+        case .colorInspection:
+            Button {
+                if screenUtility.isInspectionActive { screenUtility.stop() }
+                else { screenUtility.startInspection() }
+            } label: {
+                MenuIconTile(title: tool.title,
+                             symbol: screenUtility.isInspectionActive ? "eye.fill" : "eye",
+                             tint: ForestPalette.leafGold,
+                             active: screenUtility.isInspectionActive)
+            }
+            .buttonStyle(.plain)
+            .disabled(!screenUtility.isInspectionActive && (awake.isActive || screenCleaning.isActive || screenUtility.isPixelRefreshActive))
+        case .eject:
+            MenuPopoverTile(title: tool.title,
+                            symbol: "externaldrive.fill",
+                            tint: ForestPalette.clay,
+                            active: eject.isEjecting,
+                            showsChevron: true,
+                            onOpen: { eject.refresh() }) {
+                VStack(alignment: .leading, spacing: 2) {
+                    if eject.volumes.isEmpty {
+                        Text(tr("没有可推出的磁盘")).leafFont(.callout).foregroundStyle(ForestPalette.secondaryInk)
+                    }
+                    ForEach(eject.volumes) { volume in
+                        Button(volume.name) { Task { await eject.eject([volume]) } }
+                            .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                    }
+                    if eject.volumes.count > 1 {
+                        Button(tr("全部推出")) { Task { await eject.eject(eject.volumes) } }
+                            .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                    }
+                }
+                .leafFont(.callout).foregroundStyle(ForestPalette.ink).padding(8).frame(minWidth: 140)
+            }
+        case .volume:
+            MenuPopoverTile(title: tool.title,
+                            symbol: volume.isMuted ? "speaker.slash.fill" : (volume.volume == 0 ? "speaker.slash" : "speaker.wave.2.fill"),
+                            tint: volume.isMuted ? ForestPalette.clay : ForestPalette.sky,
+                            active: volume.isMuted,
+                            showsChevron: true) {
+                MenuVolumePopover()
+            }
+        case .appearance:
+            MenuPopoverTile(title: tool.title,
+                            symbol: coreBrightness.darkModeEnabled ? "moon.fill" : "moon",
+                            tint: ForestPalette.sky,
+                            active: coreBrightness.darkModeEnabled,
+                            showsChevron: true) {
+                MenuAppearancePopover()
+            }
+        }
     }
 }
 
@@ -1192,11 +1258,15 @@ private struct MenuPopoverTile<MenuContent: View>: View {
     let tint: Color
     let active: Bool
     var showsChevron = false
+    var onOpen: (() -> Void)? = nil
     @ViewBuilder var menu: () -> MenuContent
     @State private var open = false
 
     var body: some View {
-        Button { open.toggle() } label: {
+        Button {
+            if !open { onOpen?() }
+            open.toggle()
+        } label: {
             MenuIconTile(title: title, symbol: symbol, tint: tint, active: active, showsChevron: showsChevron)
         }
         .buttonStyle(.plain)
