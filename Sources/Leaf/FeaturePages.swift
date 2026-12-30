@@ -477,6 +477,14 @@ struct MenuCardSurface: ViewModifier {
     }
 }
 
+enum LeafMenuPanelLayout {
+    /// Popover content width. The panel itself spans the full width so the
+    /// cards sit only `horizontalPadding` away from the window edge.
+    static let width: CGFloat = 388
+    static let horizontalPadding: CGFloat = 12
+    static let verticalPadding: CGFloat = 12
+}
+
 struct MenuBarPanel: View {
     @EnvironmentObject private var model: LeafModel
     @ObservedObject private var language = LanguageStore.shared
@@ -527,8 +535,9 @@ struct MenuBarPanel: View {
                 menuSummary
             }
         }
-        .padding(14)
-        .frame(width: 360)
+        .padding(.horizontal, LeafMenuPanelLayout.horizontalPadding)
+        .padding(.vertical, LeafMenuPanelLayout.verticalPadding)
+        .frame(width: LeafMenuPanelLayout.width)
         .fixedSize(horizontal: false, vertical: true)
         .modifier(MenuWindowSurface())
         .onDisappear { showsBatteryHarbor = false }
@@ -1254,16 +1263,17 @@ private struct MenuFooterButtonStyle: ButtonStyle {
 /// Supply one background to the native window. The linked SDK must match the
 /// current SDK so AppKit supplies current window geometry and control styling.
 private struct MenuWindowSurface: ViewModifier {
-    @Environment(\.colorScheme) private var colorScheme
-
     func body(content: Content) -> some View {
         if #available(macOS 15.0, *) {
-            content.containerBackground(for: .window) {
-                Rectangle().fill(.ultraThinMaterial)
-                    // Light mode needs a nearly opaque tint, or the desktop
-                    // wallpaper bleeds through and muddies the white cards.
-                    .overlay(ForestPalette.window.opacity(colorScheme == .dark ? 0.88 : 1.0))
-            }
+            // The container background is ignored inside the AppKit popover
+            // host, which left the green dark theme sitting on a neutral
+            // system material. Paint the theme surface directly instead so
+            // every palette controls its own panel background.
+            content
+                .background(ForestPalette.window)
+                .containerBackground(for: .window) {
+                    Rectangle().fill(ForestPalette.window)
+                }
         } else {
             content.background(ForestPalette.window)
         }

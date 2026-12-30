@@ -185,8 +185,11 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable {
     case system
     case light
     case dark
+    case graphite
 
     static let storageKey = "leaf.appearance"
+    /// Neutral graphite dark theme. Used when no appearance has been chosen yet.
+    static let defaultMode: AppAppearanceMode = .graphite
 
     var id: String { rawValue }
 
@@ -194,7 +197,7 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable {
         switch self {
         case .system: nil
         case .light: .light
-        case .dark: .dark
+        case .dark, .graphite: .dark
         }
     }
 
@@ -202,17 +205,50 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable {
         switch self {
         case .system: nil
         case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
+        case .dark, .graphite: NSAppearance(named: .darkAqua)
         }
     }
 
     static var stored: AppAppearanceMode {
-        AppAppearanceMode(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .dark
+        AppAppearanceMode(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .defaultMode
     }
 
     @MainActor
     func applyToApplication() {
         NSApp?.appearance = nsAppearance
+    }
+}
+
+enum LeafPaletteVariant: Equatable {
+    case light
+    case forest
+    case graphite
+}
+
+/// Resolves which surface palette the dynamic NSColor providers should return.
+/// "dark" and "graphite" share the same AppKit appearance, so the palette is
+/// picked from the stored setting rather than from the NSAppearance alone.
+enum LeafThemeRuntime {
+    /// Always read from the stored setting so the main window and the
+    /// menu-bar popover resolve the same palette even when they are hosted
+    /// separately and never share an environment.
+    static var mode: AppAppearanceMode {
+        AppAppearanceMode(rawValue: UserDefaults.standard.string(forKey: AppAppearanceMode.storageKey) ?? "")
+            ?? .defaultMode
+    }
+
+    static func variant(for appearance: NSAppearance) -> LeafPaletteVariant {
+        switch mode {
+        case .light:
+            return .light
+        case .dark:
+            return .forest
+        case .graphite:
+            return .graphite
+        case .system:
+            let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            return dark ? .graphite : .light
+        }
     }
 }
 
@@ -226,32 +262,24 @@ enum ForestPalette {
     static let straw = adaptive(light: (0.72, 0.55, 0.28), dark: (0.86, 0.69, 0.39))
     static let clay = adaptive(light: (0.68, 0.39, 0.27), dark: (0.84, 0.55, 0.39))
     static let lowBattery = Color(red: 0.90, green: 0.20, blue: 0.24)
-    static let window = Color(nsColor: NSColor(name: nil) { appearance in
-        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        // Light mode: a pale sage wash. Fully opaque at the panel, so the
-        // tint is the one we choose rather than whatever the wallpaper adds.
-        return NSColor(calibratedRed: dark ? 0.105 : 0.925,
-                       green: dark ? 0.17 : 0.945,
-                       blue: dark ? 0.125 : 0.905,
-                       alpha: 1)
-    })
-    static let fog = Color(nsColor: NSColor(name: nil) { appearance in
-        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        return NSColor(calibratedRed: dark ? 0.13 : 0.87,
-                       green: dark ? 0.205 : 0.90,
-                       blue: dark ? 0.15 : 0.855,
-                       alpha: 1)
-    })
-    static let card = Color(nsColor: NSColor(name: nil) { appearance in
-        let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        return NSColor(calibratedRed: dark ? 0.18 : 0.95,
-                       green: dark ? 0.255 : 0.975,
-                       blue: dark ? 0.195 : 0.94,
-                       alpha: 0.90)
-    })
+    // Light mode is a pale sage wash, fully opaque at the panel so the tint is
+    // the one we choose rather than whatever the wallpaper adds. Emerald Grove
+    // is the green-tinted forest dark; Graphite is the neutral dark theme.
+    static let window = surface(light: (0.925, 0.945, 0.905),
+                                forest: (0.105, 0.17, 0.125),
+                                graphite: (0.067, 0.067, 0.071))
+    static let fog = surface(light: (0.87, 0.90, 0.855),
+                             forest: (0.13, 0.205, 0.15),
+                             graphite: (0.091, 0.091, 0.095))
+    static let card = surface(light: (0.95, 0.975, 0.94),
+                              forest: (0.18, 0.255, 0.195),
+                              graphite: (0.117, 0.117, 0.121),
+                              alpha: 0.90)
     /// Opaque, slightly lifted fill for menu-bar panel cards so they read
     /// against the tinted material window behind them.
-    static let menuCard = adaptive(light: (1.0, 1.0, 1.0), dark: (0.205, 0.285, 0.22))
+    static let menuCard = surface(light: (1.0, 1.0, 1.0),
+                                  forest: (0.205, 0.285, 0.22),
+                                  graphite: (0.117, 0.117, 0.121))
     static let border = Color.primary.opacity(0.09)
     static let sky = adaptive(light: (0.40, 0.60, 0.76), dark: (0.55, 0.73, 0.89))
     static let ember = adaptive(light: (0.80, 0.58, 0.34), dark: (0.91, 0.68, 0.42))
@@ -261,6 +289,21 @@ enum ForestPalette {
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let components = isDark ? dark : light
             return NSColor(calibratedRed: components.0, green: components.1, blue: components.2, alpha: 1)
+        })
+    }
+
+    private static func surface(light: (CGFloat, CGFloat, CGFloat),
+                                forest: (CGFloat, CGFloat, CGFloat),
+                                graphite: (CGFloat, CGFloat, CGFloat),
+                                alpha: CGFloat = 1) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let components: (CGFloat, CGFloat, CGFloat)
+            switch LeafThemeRuntime.variant(for: appearance) {
+            case .light: components = light
+            case .forest: components = forest
+            case .graphite: components = graphite
+            }
+            return NSColor(calibratedRed: components.0, green: components.1, blue: components.2, alpha: alpha)
         })
     }
 }

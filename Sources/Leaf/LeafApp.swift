@@ -10,7 +10,7 @@ struct LeafApp: App {
     // can never start duplicate telemetry timers.
     private let services: AppServices
     private let startsMenuBarOnly: Bool
-    @AppStorage("leaf.appearance") private var appearanceRaw = AppAppearanceMode.dark.rawValue
+    @AppStorage("leaf.appearance") private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
 
     private var preferredColorScheme: ColorScheme? {
         AppAppearanceMode(rawValue: appearanceRaw)?.colorScheme
@@ -44,9 +44,9 @@ struct LeafApp: App {
 
 private struct LeafMainContent: View {
     let services: AppServices
-    @AppStorage(AppAppearanceMode.storageKey) private var appearanceRaw = AppAppearanceMode.dark.rawValue
+    @AppStorage(AppAppearanceMode.storageKey) private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
     private var appearanceMode: AppAppearanceMode {
-        AppAppearanceMode(rawValue: appearanceRaw) ?? .dark
+        AppAppearanceMode(rawValue: appearanceRaw) ?? .defaultMode
     }
     var body: some View {
         RootView()
@@ -125,7 +125,7 @@ final class StatusBarItemController: NSObject, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        popover.contentSize = NSSize(width: 388, height: 460)
+        popover.contentSize = NSSize(width: LeafMenuPanelLayout.width, height: 460)
         installPopoverDismissalMonitors()
         observeLiveData(for: services)
         refreshModuleItems()
@@ -337,12 +337,12 @@ final class StatusBarItemController: NSObject, NSPopoverDelegate {
         activeButton = button
         let maximumHeight = maximumPanelHeight(for: button.window?.screen ?? NSScreen.main)
         let initialHeight = min(460, maximumHeight)
-        popover.contentSize = NSSize(width: 388, height: initialHeight)
+        popover.contentSize = NSSize(width: LeafMenuPanelLayout.width, height: initialHeight)
         if let services {
             services.model.refreshAccessoryBatteriesIfNeeded()
             let host = StatusBarPanelHost(services: services, maximumHeight: maximumHeight) { [weak self] height in
                 guard let self, abs(self.popover.contentSize.height - height) > 1 else { return }
-                self.popover.contentSize = NSSize(width: 388, height: height)
+                self.popover.contentSize = NSSize(width: LeafMenuPanelLayout.width, height: height)
             }
             if let controller = popover.contentViewController as? NSHostingController<StatusBarPanelHost> {
                 controller.rootView = host
@@ -376,10 +376,10 @@ private struct StatusBarPanelHost: View {
     let maximumHeight: CGFloat
     let onHeightChange: @MainActor (CGFloat) -> Void
     @State private var contentHeight: CGFloat = 460
-    @AppStorage(AppAppearanceMode.storageKey) private var appearanceRaw = AppAppearanceMode.dark.rawValue
+    @AppStorage(AppAppearanceMode.storageKey) private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
 
     private var appearanceMode: AppAppearanceMode {
-        AppAppearanceMode(rawValue: appearanceRaw) ?? .dark
+        AppAppearanceMode(rawValue: appearanceRaw) ?? .defaultMode
     }
 
     var body: some View {
@@ -401,7 +401,7 @@ private struct StatusBarPanelHost: View {
         }
         .scrollIndicators(.hidden)
         .focusEffectDisabled()
-        .frame(width: 388, height: min(maximumHeight, contentHeight))
+        .frame(width: LeafMenuPanelLayout.width, height: min(maximumHeight, contentHeight))
         .onPreferenceChange(MenuPanelHeightPreferenceKey.self) { measuredHeight in
             guard measuredHeight.isFinite, measuredHeight > 0 else { return }
             let fittedHeight = min(maximumHeight, max(220, measuredHeight))
@@ -435,6 +435,10 @@ private struct PreferredAppearance: ViewModifier {
                 content
             }
         }
+        // Palette colors are dynamic NSColors that read the stored appearance
+        // while drawing; rebuilding the subtree makes a switch between the two
+        // dark themes repaint every surface with the new palette.
+        .id(mode)
         .onAppear { mode.applyToApplication() }
         .onChange(of: mode) { _, newMode in
             newMode.applyToApplication()

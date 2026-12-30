@@ -43,7 +43,7 @@ struct SettingsPage: View {
     @AppStorage("leaf.menuBarOnly") private var menuBarOnly = false
     @AppStorage("showMenuBarItem") private var showMenuBarItem = true
     @AppStorage("showMenuBarMetrics") private var showMenuBarMetrics = true
-    @AppStorage("leaf.appearance") private var appearanceRaw = AppAppearanceMode.dark.rawValue
+    @AppStorage("leaf.appearance") private var appearanceRaw = AppAppearanceMode.defaultMode.rawValue
     @AppStorage("menu.showProcessor") private var showMenuProcessor = true
     @AppStorage("menu.showMemory") private var showMenuMemory = true
     @AppStorage("menu.showDisk") private var showMenuDisk = true
@@ -122,6 +122,7 @@ struct SettingsPage: View {
                 Picker(tr("外观"), selection: $appearanceRaw) {
                     Text(tr("跟随系统")).tag(AppAppearanceMode.system.rawValue)
                     Text(tr("林间晨曦")).tag(AppAppearanceMode.light.rawValue)
+                    Text(tr("深色")).tag(AppAppearanceMode.graphite.rawValue)
                     Text(tr("绿野仙踪")).tag(AppAppearanceMode.dark.rawValue)
                 }
                 .pickerStyle(.segmented)
