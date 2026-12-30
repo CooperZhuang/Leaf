@@ -35,7 +35,6 @@ private enum LeafSettingsCategory: String, CaseIterable, Identifiable {
 }
 
 struct SettingsPage: View {
-    @EnvironmentObject private var model: LeafModel
     @ObservedObject private var language = LanguageStore.shared
     @StateObject private var preferences = ApplicationPreferencesController()
     @ObservedObject private var updater = LeafUpdater.shared
@@ -159,11 +158,11 @@ struct SettingsPage: View {
 
     private var menuBarVisibilityToggle: some View {
         Toggle(isOn: $showMenuBarItem) {
-            rowLabel(tr("显示菜单栏图标"), tr("随时打开状态面板和常用工具。"))
+            rowLabel(tr("显示 Leaf 叶子图标"), tr("默认由合并监控图标替代；开启后在旁边额外显示叶子图标。"))
         }
         .toggleStyle(.switch)
         .controlSize(.small)
-        .accessibilityLabel(tr("显示菜单栏图标"))
+        .accessibilityLabel(tr("显示 Leaf 叶子图标"))
         .disabled(menuBarOnly)
     }
 
@@ -174,8 +173,9 @@ struct SettingsPage: View {
                 menuBarVisibilityToggle
                 Toggle(isOn: $showMenuBarMetrics) {
                     rowLabel(tr("菜单栏显示实时指标"), tr("允许从菜单栏快速查看 CPU、内存、磁盘和网络"))
-                }.toggleStyle(.switch).controlSize(.small).disabled(!showMenuBarItem).accessibilityLabel(tr("菜单栏显示实时指标"))
+                }.toggleStyle(.switch).controlSize(.small).accessibilityLabel(tr("菜单栏显示实时指标"))
             }
+            StatusBarSettingsSection()
             Section(tr("状态卡片内容")) {
                 Text(tr("选择在菜单栏面板中显示的信息。"))
                     .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
@@ -188,13 +188,11 @@ struct SettingsPage: View {
                     rowLabel(tr("外设电量"), tr("在菜单栏面板中以圆环显示外接鼠标与键盘的电量。"))
                 }
                 Toggle(tr("分辨率与 HiDPI 模式"), isOn: $showMenuDisplay)
-                if model.shouldShowFanControls {
-                    Toggle(tr("风扇控制"), isOn: $showMenuFan)
-                }
+                SettingsFanMenuToggle(isOn: $showMenuFan)
                 Toggle(tr("高占用进程"), isOn: $showMenuProcesses)
             }
             .toggleStyle(.switch).controlSize(.small)
-            .disabled(!showMenuBarItem || !showMenuBarMetrics)
+            .disabled(!showMenuBarMetrics)
         }
     }
 
@@ -209,13 +207,7 @@ struct SettingsPage: View {
                     Text(tr("手动退出")).tag(0)
                 } label: { rowLabel(tr("清洁屏幕时长"), tr("按 Esc 或等待计时结束即可退出。")) }.pickerStyle(.menu).accessibilityLabel(tr("清洁屏幕时长"))
             }
-            if model.shouldShowFanControls {
-                Section(tr("风扇定时")) {
-                    Text(tr("手动调速开始后，经过设定的分钟数就交还给系统。"))
-                        .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
-                    FanRestoreControl()
-                }
-            }
+            SettingsFanTimerSection()
             Section(tr("常用工具")) { SystemToolControls() }
         }
     }
@@ -240,32 +232,8 @@ struct SettingsPage: View {
                 Text(tr("磁盘访问范围由扫描结果反映；不会将部分可读误报为完全授权。"))
                     .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
             }
-            Section {
-                HStack { rowLabel(tr("保护系统路径"), tr("系统保护规则始终生效。")); Spacer(); Label(tr("已启用"), systemImage: "lock.shield").font(.system(size: 11)).foregroundStyle(ForestPalette.forest) }
-                DisclosureGroup {
-                    exclusions
-                } label: {
-                    HStack { Text(tr("清理排除项")); Spacer(); Text("\(model.excludedCleanPaths.count + model.excludedCleanCategories.count)").foregroundStyle(ForestPalette.secondaryInk).monospacedDigit() }
-                }
-            }
+            SettingsCleanExclusionSection()
         }
-    }
-
-    private var exclusions: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(tr("移除排除规则后，重新扫描即可恢复显示。"))
-                .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
-            if model.excludedCleanPaths.isEmpty && model.excludedCleanCategories.isEmpty {
-                Text(tr("暂无排除项，可在清理结果中右键添加。"))
-                    .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
-            }
-            ForEach(model.excludedCleanCategories.sorted(), id: \.self) { value in
-                HStack { Text(tr(value)).font(.system(size: 12)); Spacer(); Button(tr("恢复扫描")) { model.restoreCleanExclusion(category: value) } }
-            }
-            ForEach(model.excludedCleanPaths.sorted(), id: \.self) { value in
-                HStack { Text(value).font(.system(size: 11, design: .monospaced)).lineLimit(2).truncationMode(.middle); Spacer(); Button(tr("恢复扫描")) { model.restoreCleanExclusion(path: value) } }
-            }
-        }.padding(.vertical, 10).disabled(model.isCleaningCaches)
     }
 
     private var aboutSettings: some View {
@@ -293,12 +261,7 @@ struct SettingsPage: View {
                     Button(tr("检查 Leaf 更新…")) { updater.check() }.disabled(!updater.canCheck)
                 }
             }.disabled(Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") == nil)
-            Section(tr("诊断")) {
-                HStack { rowLabel(tr("本机诊断报告"), tr("用于排查系统指标和功能状态。")); Spacer(); Button(tr("导出…")) { preferences.exportDiagnostics(model: model) }.disabled(preferences.exporting) }
-                Text(tr("报告只含系统版本、指标和功能状态，不含会话、文件清单或进程名称。"))
-                    .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
-                if let message = preferences.exportMessage { Text(message).font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk).textSelection(.enabled) }
-            }
+            SettingsDiagnosticsSection()
         }
     }
 

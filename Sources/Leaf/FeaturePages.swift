@@ -582,6 +582,7 @@ struct MenuBarPanel: View {
                         MenuBarBatteryRow(battery: model.battery)
                     }
                     .buttonStyle(.plain)
+                    .focusEffectDisabled()
                 }
                 if showMenuAccessoryBattery {
                     MenuAccessoryBatteryCard(

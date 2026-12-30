@@ -534,7 +534,7 @@ struct WeChatCleanupView: View {
                         LazyVStack(spacing: 0) {
                             ForEach(model.visibleAttachments) { item in attachmentRow(item) }
                         }.padding(.horizontal, 10)
-                    }.frame(height: 340).scrollIndicators(.automatic)
+                    }.frame(height: 340).scrollIndicators(.hidden)
                 }
                 Divider()
                 HStack(spacing: 10) {

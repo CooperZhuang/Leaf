@@ -39,6 +39,7 @@ struct RootView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
+                    .scrollIndicators(.hidden)
                     .overlay(alignment: .topLeading) {
                         CacheCleanupCompletionScroll {
                             scroll.scrollTo(CacheCleanupSummaryCard.scrollAnchor, anchor: .top)
@@ -57,6 +58,7 @@ struct RootView: View {
             .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
         .environment(\.locale, Locale(identifier: language.code))
+        .focusEffectDisabled()
     }
 
 }
@@ -162,6 +164,7 @@ private struct FeatureNavigationBar: View {
                     .frame(height: 38).contentShape(Rectangle())
                 }
                 .buttonStyle(NavigationPressStyle())
+                .focusEffectDisabled()
                 .accessibilityLabel(tr("关于 Leaf"))
                 .help(tr("关于 Leaf"))
                 .popover(isPresented: $showingAbout, arrowEdge: .bottom) { AboutLeafPanel() }
