@@ -155,10 +155,10 @@ private struct FeatureNavigationBar: View {
                 Button { showingAbout = true } label: {
                     HStack(spacing: 9) {
                         Image(systemName: "leaf.fill")
-                            .font(.system(size: 20, weight: .medium))
+                            .leafFont(.heading, weight: .medium)
                             .foregroundStyle(ForestPalette.forest)
                             .accessibilityHidden(true)
-                        Text("Leaf").font(.system(size: 16, weight: .semibold, design: .rounded))
+                        Text("Leaf").leafFont(.title2, weight: .semibold, design: .rounded)
                             .foregroundStyle(ForestPalette.ink)
                     }
                     .frame(height: 38).contentShape(Rectangle())
@@ -177,7 +177,7 @@ private struct FeatureNavigationBar: View {
                         let selected = selectedSection == section || (section == .clean && selectedSection == .ai)
                         Button { select(section) } label: {
                             Text(section == .analyze ? tr("磁盘") : section.title)
-                                .font(.system(size: 13, weight: .medium))
+                                .leafFont(.body, weight: .medium)
                                 .foregroundStyle(selected ? selectedTabInk : ForestPalette.ink.opacity(0.76))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -225,7 +225,7 @@ private struct FeatureNavigationBar: View {
     private func utilityButton(_ section: AppSection, symbol: String) -> some View {
         let selected = selection == section
         return Button { select(section) } label: {
-            Image(systemName: symbol).font(.system(size: 15, weight: .medium))
+            Image(systemName: symbol).leafFont(.title3, weight: .medium)
                 .foregroundStyle(selected ? ForestPalette.forest : ForestPalette.ink.opacity(0.7))
                 .frame(width: 36, height: 36)
                 .background {
@@ -308,28 +308,28 @@ private struct AboutLeafPanel: View {
                 .frame(width: 72, height: 72)
                 .accessibilityHidden(true)
             Text("Leaf")
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                .leafFont(.heading, weight: .semibold, design: .rounded)
                 .foregroundStyle(ForestPalette.ink)
             Text(tr("关于 Leaf"))
-                .font(.system(size: 11, weight: .medium))
+                .leafFont(.footnote, weight: .medium)
                 .foregroundStyle(ForestPalette.forest)
             Text(versionLine)
-                .font(.system(size: 12, design: .rounded))
+                .leafFont(.callout, design: .rounded)
                 .foregroundStyle(ForestPalette.secondaryInk)
                 .monospacedDigit()
             Text(tr("叶片主题的 Mac 维护工具。"))
-                .font(.system(size: 12))
+                .leafFont(.callout)
                 .foregroundStyle(ForestPalette.secondaryInk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Link(destination: URL(string: "https://github.com/Hisn00w/Leaf")!) {
                 Label("github.com/Hisn00w/Leaf", systemImage: "arrow.up.right.square")
-                    .font(.system(size: 11, weight: .medium))
+                    .leafFont(.footnote, weight: .medium)
                     .foregroundStyle(ForestPalette.forest)
             }
             .accessibilityLabel("Leaf GitHub repository")
             Text("© 2026 Leaf")
-                .font(.system(size: 11))
+                .leafFont(.footnote)
                 .foregroundStyle(ForestPalette.secondaryInk)
         }
         .padding(.horizontal, 28)

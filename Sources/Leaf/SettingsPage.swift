@@ -59,12 +59,12 @@ struct SettingsPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Text(tr("设置")).font(.system(size: 24, weight: .semibold))
+            Text(tr("设置")).leafFont(.pageTitle, weight: .semibold)
             HStack(alignment: .top, spacing: 32) {
                 sidebar
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(category.title).font(.system(size: 20, weight: .medium))
-                    Text(category.detail).font(.system(size: 12)).foregroundStyle(ForestPalette.secondaryInk)
+                    Text(category.title).leafFont(.heading, weight: .medium)
+                    Text(category.detail).leafFont(.callout).foregroundStyle(ForestPalette.secondaryInk)
                     Form {
                         switch category {
                         case .general: generalSettings
@@ -97,7 +97,7 @@ struct SettingsPage: View {
             ForEach(LeafSettingsCategory.allCases) { item in
                 Button { category = item } label: {
                     Label(item.title, systemImage: item.symbol)
-                        .font(.system(size: 13, weight: category == item ? .medium : .regular))
+                        .leafFont(.body, weight: category == item ? .medium : .regular)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 13).padding(.vertical, 12)
                         .background {
                             if category == item {
@@ -165,7 +165,7 @@ struct SettingsPage: View {
                 if preferences.loginStatus == .requiresApproval {
                     Button(tr("在系统设置中批准")) { SMAppService.openSystemSettingsLoginItems() }
                 }
-                if let message = preferences.loginMessage { Text(message).font(.system(size: 11)).foregroundStyle(ForestPalette.clay).textSelection(.enabled) }
+                if let message = preferences.loginMessage { Text(message).leafFont(.footnote).foregroundStyle(ForestPalette.clay).textSelection(.enabled) }
             }
             Section {
                 menuBarOnlyToggle
@@ -211,7 +211,7 @@ struct SettingsPage: View {
             StatusBarSettingsSection()
             Section(tr("状态卡片内容")) {
                 Text(tr("选择在菜单栏面板中显示的信息。"))
-                    .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
+                    .leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk)
                 Toggle(tr("处理器与显卡"), isOn: $showMenuProcessor)
                 Toggle(tr("内存"), isOn: $showMenuMemory)
                 Toggle(tr("磁盘空间"), isOn: $showMenuDisk)
@@ -252,18 +252,18 @@ struct SettingsPage: View {
                 if !preferences.accessibilityAllowed {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(tr("若系统开关已打开：更新开发版后，旧授权可能不再匹配。请在系统设置中移除旧 Leaf 条目，再添加当前应用；必要时退出并重新打开 Leaf。"))
-                            .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
+                            .leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack {
                             Button(tr("重新请求授权")) { preferences.requestAccessibility() }
                             Button(tr("显示当前应用")) { preferences.revealCurrentApplication() }
                             Button(tr("重新检查")) { preferences.refreshAccessibility() }
-                        }.font(.system(size: 11))
+                        }.leafFont(.footnote)
                     }.padding(.vertical, 4)
                 }
                 permissionRow(tr("完全磁盘访问"), detail: tr("用于读取受保护目录。"), status: tr("由系统管理"), pane: "Privacy_AllFiles")
                 Text(tr("磁盘访问范围由扫描结果反映；不会将部分可读误报为完全授权。"))
-                    .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
+                    .leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk)
             }
             SettingsCleanExclusionSection()
         }
@@ -275,10 +275,10 @@ struct SettingsPage: View {
                 HStack(spacing: 18) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high).frame(width: 64, height: 64).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Leaf").font(.system(size: 22, weight: .medium))
-                        Text(tr("叶片主题的 Mac 维护工具。")).font(.system(size: 12)).foregroundStyle(ForestPalette.secondaryInk)
+                        Text("Leaf").leafFont(.pageTitle, weight: .medium)
+                        Text(tr("叶片主题的 Mac 维护工具。")).leafFont(.callout).foregroundStyle(ForestPalette.secondaryInk)
                         Text((Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0") + " (" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1") + ")")
-                            .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
+                            .leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk)
                     }
                 }.padding(.vertical, 10)
             }
@@ -300,15 +300,15 @@ struct SettingsPage: View {
 
     private func rowLabel(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.system(size: 13, weight: .medium))
-            Text(detail).font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk).fixedSize(horizontal: false, vertical: true)
+            Text(title).leafFont(.body, weight: .medium)
+            Text(detail).leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk).fixedSize(horizontal: false, vertical: true)
         }.padding(.vertical, 4)
     }
     private func permissionRow(_ title: String, detail: String, status: String, pane: String) -> some View {
         HStack(spacing: 15) {
             rowLabel(title, detail)
             Spacer()
-            Text(status).font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
+            Text(status).leafFont(.footnote).foregroundStyle(ForestPalette.secondaryInk)
             Button(tr("打开设置")) { preferences.openSettings(pane) }
         }
     }

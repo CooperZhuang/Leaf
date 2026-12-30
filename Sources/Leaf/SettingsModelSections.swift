@@ -18,7 +18,7 @@ struct SettingsFanTimerSection: View {
         if model.shouldShowFanControls {
             Section(tr("风扇定时")) {
                 Text(tr("手动调速开始后，经过设定的分钟数就交还给系统。"))
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
                 FanRestoreControl()
             }
@@ -34,14 +34,14 @@ struct SettingsCleanExclusionSection: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tr("保护系统路径"))
-                        .font(.system(size: 12, weight: .medium))
+                        .leafFont(.callout, weight: .medium)
                     Text(tr("系统保护规则始终生效。"))
-                        .font(.system(size: 10))
+                        .leafFont(.caption)
                         .foregroundStyle(ForestPalette.secondaryInk)
                 }
                 Spacer()
                 Label(tr("已启用"), systemImage: "lock.shield")
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.forest)
             }
             DisclosureGroup {
@@ -61,23 +61,23 @@ struct SettingsCleanExclusionSection: View {
     private var exclusions: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(tr("移除排除规则后，重新扫描即可恢复显示。"))
-                .font(.system(size: 11))
+                .leafFont(.footnote)
                 .foregroundStyle(ForestPalette.secondaryInk)
             if model.excludedCleanPaths.isEmpty && model.excludedCleanCategories.isEmpty {
                 Text(tr("暂无排除项，可在清理结果中右键添加。"))
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
             }
             ForEach(model.excludedCleanCategories.sorted(), id: \.self) { value in
                 HStack {
-                    Text(tr(value)).font(.system(size: 12))
+                    Text(tr(value)).leafFont(.callout)
                     Spacer()
                     Button(tr("恢复扫描")) { model.restoreCleanExclusion(category: value) }
                 }
             }
             ForEach(model.excludedCleanPaths.sorted(), id: \.self) { value in
                 HStack {
-                    Text(value).font(.system(size: 11, design: .monospaced)).lineLimit(2).truncationMode(.middle)
+                    Text(value).leafFont(.footnote, design: .monospaced).lineLimit(2).truncationMode(.middle)
                     Spacer()
                     Button(tr("恢复扫描")) { model.restoreCleanExclusion(path: value) }
                 }
@@ -96,9 +96,9 @@ struct SettingsDiagnosticsSection: View {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(tr("本机诊断报告"))
-                        .font(.system(size: 13, weight: .medium))
+                        .leafFont(.body, weight: .medium)
                     Text(tr("用于排查系统指标和功能状态。"))
-                        .font(.system(size: 11))
+                        .leafFont(.footnote)
                         .foregroundStyle(ForestPalette.secondaryInk)
                 }
                 .padding(.vertical, 4)
@@ -107,11 +107,11 @@ struct SettingsDiagnosticsSection: View {
                     .disabled(preferences.exporting)
             }
             Text(tr("报告只含系统版本、指标和功能状态，不含会话、文件清单或进程名称。"))
-                .font(.system(size: 11))
+                .leafFont(.footnote)
                 .foregroundStyle(ForestPalette.secondaryInk)
             if let message = preferences.exportMessage {
                 Text(message)
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
                     .textSelection(.enabled)
             }

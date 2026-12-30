@@ -16,7 +16,7 @@ struct StatusBarSettingsSection: View {
         Group {
             Section {
                 Text(tr("状态栏图标按两行对齐网格显示；标签、数值都是独立格子，可在下方网格中拖动组合。"))
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                 StatusBarPreviewView()
@@ -38,7 +38,7 @@ struct StatusBarSettingsSection: View {
 
             Section {
                 Text(tr("拖动格子左侧的把手放到任意位置；从「可添加的数据」拖入空位或已占用的格子。"))
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                 gridEditor
@@ -47,7 +47,7 @@ struct StatusBarSettingsSection: View {
                 Text(tr("状态栏网格"))
             } footer: {
                 Text(tr("按住 ⌘ 可拖动菜单栏图标调整它在菜单栏中的位置。"))
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
             }
         }
@@ -57,11 +57,11 @@ struct StatusBarSettingsSection: View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .trailing, spacing: 6) {
                 Text(StatusBarGridRow.top.title)
-                    .font(.system(size: 9))
+                    .leafFont(.micro)
                     .foregroundStyle(ForestPalette.secondaryInk)
                     .frame(height: 40)
                 Text(StatusBarGridRow.bottom.title)
-                    .font(.system(size: 9))
+                    .leafFont(.micro)
                     .foregroundStyle(ForestPalette.secondaryInk)
                     .frame(height: 40)
             }
@@ -75,7 +75,7 @@ struct StatusBarSettingsSection: View {
                                 store.removeColumn(column.id)
                             } label: {
                                 Image(systemName: "minus.circle")
-                                    .font(.system(size: 10, weight: .medium))
+                                    .leafFont(.caption, weight: .medium)
                                     .foregroundStyle(ForestPalette.secondaryInk)
                                     .frame(width: 24, height: 16)
                                     .contentShape(Rectangle())
@@ -89,7 +89,7 @@ struct StatusBarSettingsSection: View {
                         store.addColumn()
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 11, weight: .semibold))
+                            .leafFont(.footnote, weight: .semibold)
                             .frame(width: 24, height: 102)
                             .contentShape(Rectangle())
                     }
@@ -110,7 +110,7 @@ struct StatusBarSettingsSection: View {
                 cellChip(cell)
             } else {
                 Text(tr("拖放到此"))
-                    .font(.system(size: 9))
+                    .leafFont(.micro)
                     .foregroundStyle(ForestPalette.secondaryInk)
             }
         }
@@ -131,7 +131,7 @@ struct StatusBarSettingsSection: View {
     private func cellChip(_ cell: StatusBarCell) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "line.3.horizontal")
-                .font(.system(size: 8, weight: .semibold))
+                .leafFont(.micro, weight: .semibold)
                 .foregroundStyle(ForestPalette.secondaryInk)
                 .padding(.vertical, 5)
                 .contentShape(Rectangle())
@@ -140,12 +140,12 @@ struct StatusBarSettingsSection: View {
             if let labelText = cell.labelText {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(labelText.isEmpty ? "—" : labelText)
-                        .font(.system(size: 10, weight: .semibold))
+                        .leafFont(.caption, weight: .semibold)
                         .foregroundStyle(labelText.isEmpty ? ForestPalette.secondaryInk.opacity(0.45) : ForestPalette.ink)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(tr("标签"))
-                        .font(.system(size: 7))
+                        .leafFont(.micro)
                         .foregroundStyle(ForestPalette.secondaryInk)
                         .lineLimit(1)
                 }
@@ -166,7 +166,7 @@ struct StatusBarSettingsSection: View {
                 ) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(tr("标签"))
-                            .font(.system(size: 11, weight: .semibold))
+                            .leafFont(.footnote, weight: .semibold)
                         TextField(tr("标签"), text: $labelDraft)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 150)
@@ -187,9 +187,9 @@ struct StatusBarSettingsSection: View {
             } else if let metric = cell.metric {
                 VStack(alignment: .leading, spacing: 1) {
                     StatusBarLiveValueText(metric: metric)
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .leafFont(.caption, weight: .medium, design: .monospaced)
                     Text(metric.title)
-                        .font(.system(size: 7))
+                        .leafFont(.micro)
                         .foregroundStyle(ForestPalette.secondaryInk)
                         .lineLimit(1)
                 }
@@ -199,7 +199,7 @@ struct StatusBarSettingsSection: View {
                 store.removeCell(cell.id)
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 7, weight: .bold))
+                    .leafFont(.micro, weight: .bold)
                     .padding(2)
                     .contentShape(Rectangle())
             }
@@ -231,13 +231,13 @@ struct StatusBarSettingsSection: View {
     private var palette: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("\(tr("可添加的数据")) (\(unplacedMetrics.count))")
-                .font(.system(size: 11, weight: .semibold))
+                .leafFont(.footnote, weight: .semibold)
                 .foregroundStyle(ForestPalette.secondaryInk)
             HStack(spacing: 4) {
                 Image(systemName: "textformat")
-                    .font(.system(size: 9, weight: .medium))
+                    .leafFont(.micro, weight: .medium)
                 Text(tr("标签"))
-                    .font(.system(size: 10, weight: .semibold))
+                    .leafFont(.caption, weight: .semibold)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
@@ -256,11 +256,11 @@ struct StatusBarSettingsSection: View {
                         } label: {
                             HStack(spacing: 3) {
                                 Image(systemName: module.symbol)
-                                    .font(.system(size: 8, weight: .medium))
+                                    .leafFont(.micro, weight: .medium)
                                 Text(module.title)
-                                    .font(.system(size: 10, weight: .medium))
+                                    .leafFont(.caption, weight: .medium)
                                 Text("\(count)")
-                                    .font(.system(size: 9))
+                                    .leafFont(.micro)
                                     .foregroundStyle(ForestPalette.secondaryInk)
                             }
                             .padding(.horizontal, 7)
@@ -291,16 +291,16 @@ struct StatusBarSettingsSection: View {
             let metrics = unplacedMetrics(in: selectedPaletteCategory)
             if metrics.isEmpty {
                 Text(tr("该分类已全部放入网格"))
-                    .font(.system(size: 10))
+                    .leafFont(.caption)
                     .foregroundStyle(ForestPalette.secondaryInk)
             } else {
                 LazyVGrid(columns: paletteColumns, alignment: .leading, spacing: 6) {
                     ForEach(metrics) { metric in
                         HStack(spacing: 4) {
                             Image(systemName: metric.category.symbol)
-                                .font(.system(size: 8, weight: .medium))
+                                .leafFont(.micro, weight: .medium)
                             Text(metric.title)
-                                .font(.system(size: 10))
+                                .leafFont(.caption)
                                 .lineLimit(1)
                         }
                         .padding(.horizontal, 8)
@@ -353,7 +353,7 @@ private struct StatusBarPreviewView: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(tr("预览"))
-                .font(.system(size: 11))
+                .leafFont(.footnote)
                 .foregroundStyle(ForestPalette.secondaryInk)
             Spacer()
             if let renderedImage {
@@ -362,7 +362,7 @@ private struct StatusBarPreviewView: View {
                     .foregroundStyle(ForestPalette.ink)
             } else {
                 Text(tr("未选择指标"))
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(ForestPalette.secondaryInk)
             }
         }

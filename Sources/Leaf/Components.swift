@@ -12,16 +12,16 @@ struct ForestHero: View {
             ForestHeroLandscape().clipShape(RoundedRectangle(cornerRadius: 22))
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
-                    Text(eyebrow).font(.system(size: 10, weight: .semibold))
+                    Image(systemName: symbol).leafFont(.callout, weight: .semibold)
+                    Text(eyebrow).leafFont(.caption, weight: .semibold)
                 }
                 .foregroundStyle(Color.white.opacity(0.82))
                 Text(title)
-                    .font(.system(size: 25, weight: .semibold, design: .rounded))
+                    .leafFont(.pageTitle, weight: .semibold, design: .rounded)
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(detail)
-                    .font(.system(size: 11))
+                    .leafFont(.footnote)
                     .foregroundStyle(Color.white.opacity(0.76))
                     .lineSpacing(3)
                     .frame(maxWidth: 480, alignment: .leading)
@@ -159,32 +159,32 @@ struct MetricCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .medium))
+                    .leafFont(.body, weight: .medium)
                     .foregroundStyle(tint)
                     .frame(width: 30, height: 30)
                     .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
                 Spacer()
                 Text(title.uppercased())
-                    .font(.system(size: 9, weight: .semibold))
+                    .leafFont(.micro, weight: .semibold)
                     .tracking(0.6)
                     .foregroundStyle(ForestPalette.secondaryInk)
             }
             Text(value)
-                .font(.system(size: 21, weight: .semibold, design: .rounded))
+                .leafFont(.heading, weight: .semibold, design: .rounded)
                 .foregroundStyle(ForestPalette.ink)
                 .lineLimit(1).minimumScaleFactor(0.75)
             HStack(spacing: 8) {
                 Text(detail)
-                    .font(.system(size: 10))
+                    .leafFont(.caption)
                     .foregroundStyle(ForestPalette.secondaryInk)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if let secondaryMetric {
                     HStack(spacing: 4) {
                         Image(systemName: "square.stack.3d.up")
-                            .font(.system(size: 9, weight: .semibold))
+                            .leafFont(.micro, weight: .semibold)
                         Text(secondaryMetric)
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .leafFont(.caption, weight: .semibold, design: .rounded)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -207,17 +207,17 @@ struct FeatureTile: View {
     var body: some View {
         HStack(alignment: .top, spacing: 11) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .medium))
+                .leafFont(.title3, weight: .medium)
                 .foregroundStyle(ForestPalette.forest)
                 .frame(width: 30, height: 30)
                 .background(ForestPalette.forest.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
-                    Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(ForestPalette.ink)
+                    Text(title).leafFont(.callout, weight: .semibold).foregroundStyle(ForestPalette.ink)
                     Spacer(minLength: 4)
-                    Text(trailing).font(.system(size: 9, weight: .medium)).foregroundStyle(ForestPalette.secondaryInk)
+                    Text(trailing).leafFont(.micro, weight: .medium).foregroundStyle(ForestPalette.secondaryInk)
                 }
-                Text(detail).font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk).lineLimit(2)
+                Text(detail).leafFont(.caption).foregroundStyle(ForestPalette.secondaryInk).lineLimit(2)
             }
         }
         .padding(14)
@@ -234,13 +234,13 @@ struct FeatureRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(ForestPalette.forest).frame(width: 28)
+            Image(systemName: symbol).leafFont(.title3).foregroundStyle(ForestPalette.forest).frame(width: 28)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(ForestPalette.ink)
-                Text(detail).font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk).lineLimit(2)
+                Text(title).leafFont(.callout, weight: .semibold).foregroundStyle(ForestPalette.ink)
+                Text(detail).leafFont(.caption).foregroundStyle(ForestPalette.secondaryInk).lineLimit(2)
             }
             Spacer(minLength: 12)
-            Text(trailing).font(.system(size: 10, weight: .medium)).foregroundStyle(ForestPalette.secondaryInk)
+            Text(trailing).leafFont(.caption, weight: .medium).foregroundStyle(ForestPalette.secondaryInk)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
         .leafCard(cornerRadius: 13)
@@ -253,9 +253,9 @@ struct SectionHeading: View {
 
     var body: some View {
         HStack(alignment: .lastTextBaseline) {
-            Text(title).font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundStyle(ForestPalette.ink)
+            Text(title).leafFont(.title3, weight: .semibold, design: .rounded).foregroundStyle(ForestPalette.ink)
             Spacer()
-            Text(detail).font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk)
+            Text(detail).leafFont(.caption).foregroundStyle(ForestPalette.secondaryInk)
         }
     }
 }
@@ -267,9 +267,9 @@ struct EmptyStateCard: View {
 
     var body: some View {
         VStack(spacing: 9) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .regular)).foregroundStyle(ForestPalette.forest)
-            Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(ForestPalette.ink)
-            Text(detail).font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk).multilineTextAlignment(.center).frame(maxWidth: 400)
+            Image(systemName: symbol).leafFont(.pageTitle, weight: .regular).foregroundStyle(ForestPalette.forest)
+            Text(title).leafFont(.body, weight: .semibold).foregroundStyle(ForestPalette.ink)
+            Text(detail).leafFont(.caption).foregroundStyle(ForestPalette.secondaryInk).multilineTextAlignment(.center).frame(maxWidth: 400)
         }
         .frame(maxWidth: .infinity).padding(28)
         .leafCard(cornerRadius: 16)
@@ -297,10 +297,10 @@ struct LeafSelect<ID: Hashable>: View {
             HStack(spacing: 8) {
                 Text(currentTitle).lineLimit(1)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .bold))
+                    .leafFont(.micro, weight: .bold)
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
-            .font(.system(size: 11, weight: .medium))
+            .leafFont(.footnote, weight: .medium)
             .foregroundStyle(ForestPalette.ink)
             .padding(.horizontal, 12)
             .frame(minWidth: 132, minHeight: 30)
@@ -319,11 +319,11 @@ struct LeafSelect<ID: Hashable>: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .bold))
+                                .leafFont(.caption, weight: .bold)
                                 .foregroundStyle(selected ? ForestPalette.forest : .clear)
                                 .frame(width: 12)
                             Text(choice.title)
-                                .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                                .leafFont(.callout, weight: selected ? .semibold : .regular)
                                 .foregroundStyle(ForestPalette.ink)
                             Spacer(minLength: 16)
                         }
@@ -387,7 +387,7 @@ struct LeafSegments<ID: Hashable>: View {
                 let selected = choice.id == selection
                 Button { selection = choice.id } label: {
                     Text(choice.title)
-                        .font(.system(size: 11, weight: selected ? .semibold : .medium))
+                        .leafFont(.footnote, weight: selected ? .semibold : .medium)
                         .foregroundStyle(selected ? ForestPalette.ink : ForestPalette.ink.opacity(0.78))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -415,7 +415,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
-            .font(.system(size: 11, weight: .semibold))
+            .leafFont(.footnote, weight: .semibold)
             .foregroundStyle(.white)
             .padding(.horizontal, 17).frame(height: 36)
             .contentShape(Capsule())
@@ -437,7 +437,7 @@ struct SecondaryButtonStyle: ButtonStyle {
     @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
-            .font(.system(size: 10, weight: .medium))
+            .leafFont(.caption, weight: .medium)
             .foregroundStyle(ForestPalette.ink)
             .padding(.horizontal, 12).frame(height: 28)
             .contentShape(Capsule())
@@ -515,9 +515,9 @@ private struct TreemapBlock: View {
 
     private func blockLabel() -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Image(systemName: entry.isDirectory ? "folder.fill" : "doc.fill").font(.system(size: 13))
-            Text(entry.name).font(.system(size: 10, weight: .semibold)).lineLimit(2)
-            Text(formattedBytes(entry.size)).font(.system(size: 9, design: .monospaced)).lineLimit(1)
+            Image(systemName: entry.isDirectory ? "folder.fill" : "doc.fill").leafFont(.body)
+            Text(entry.name).leafFont(.caption, weight: .semibold).lineLimit(2)
+            Text(formattedBytes(entry.size)).leafFont(.micro, design: .monospaced).lineLimit(1)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
