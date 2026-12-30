@@ -78,8 +78,7 @@ struct OptimizePage: View {
             Spacer(minLength: 0)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForestPalette.card.opacity(0.72), in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 20)
     }
 
     private func taskGroup(_ title: String, detail: String, kinds: [MaintenanceTaskKind]) -> some View {
@@ -94,8 +93,7 @@ struct OptimizePage: View {
                     task(kind)
                 }
             }
-            .background(ForestPalette.card.opacity(0.78), in: RoundedRectangle(cornerRadius: 15))
-            .overlay(RoundedRectangle(cornerRadius: 15).stroke(ForestPalette.border, lineWidth: 1))
+            .leafCard(cornerRadius: 15)
         }
     }
 
@@ -148,7 +146,7 @@ struct OptimizePage: View {
             Button { NSWorkspace.shared.activateFileViewerSelecting([candidate.url]) } label: { Image(systemName: "arrow.up.forward.app").frame(width: 28, height: 28) }
                 .buttonStyle(.plain).accessibilityLabel(tr("在访达中显示") + " " + candidate.url.lastPathComponent)
             Button(tr("移入废纸篓…"), role: .destructive) { pendingTrash = candidate }.disabled(busy).font(.system(size: 11))
-        }.padding(12).background(ForestPalette.fog.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+        }.padding(12).leafCard(cornerRadius: 10, showsBorder: false)
     }
 
     @ViewBuilder private func stateLabel(_ state: MaintenanceTaskState, diagnostic: Bool, hasNotices: Bool) -> some View {

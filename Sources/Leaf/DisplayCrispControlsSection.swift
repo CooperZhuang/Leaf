@@ -70,7 +70,6 @@ struct DisplayCrispControlsSection: View {
     // MARK: - Left Card: Brightness, Extra Brightness (EDR), DDC Volume & Input
 
     private var brightnessAndDDCCard: some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: state.extraBrightnessEnabled && state.brightness > 100 ? "sun.max.trianglebadge.exclamationmark.fill" : "sun.max.fill")
@@ -271,15 +270,12 @@ struct DisplayCrispControlsSection: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 15)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(ForestPalette.card, in: shape)
-        .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.03), radius: 5, x: 0, y: 2)
+        .leafCard(cornerRadius: 18)
     }
 
     // MARK: - Right Card: Night Shift, True Tone, Dark Mode, HDR, Color Mode, Notch, Gamma
 
     private var colorAndAppearanceCard: some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: "paintpalette.fill")
@@ -490,9 +486,7 @@ struct DisplayCrispControlsSection: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 15)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(ForestPalette.card, in: shape)
-        .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.03), radius: 5, x: 0, y: 2)
+        .leafCard(cornerRadius: 18)
     }
 
     private func quickToggleChip(

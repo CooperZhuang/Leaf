@@ -80,11 +80,7 @@ struct HardwareSensorCard: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForestPalette.fog.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(ForestPalette.border, lineWidth: 1)
-        }
+        .leafCard(cornerRadius: 10)
         .accessibilityElement(children: .combine)
     }
 }
@@ -161,7 +157,7 @@ struct AccessoryBatteryCard: View {
                 fallbackColor: tint(for: accessory.percentage)
             )
                 .frame(width: 76, height: 76)
-                .background(ForestPalette.window.opacity(0.30), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 4) {
@@ -201,11 +197,7 @@ struct AccessoryBatteryCard: View {
             .padding(.trailing, 8)
         }
         .padding(9)
-        .background(ForestPalette.fog.opacity(0.55), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(ForestPalette.border, lineWidth: 1)
-        }
+        .leafCard(cornerRadius: 10)
         .accessibilityElement(children: .contain)
     }
 

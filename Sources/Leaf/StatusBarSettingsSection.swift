@@ -209,7 +209,7 @@ struct StatusBarSettingsSection: View {
         }
         .padding(.horizontal, 5)
         .frame(width: 108, height: 40)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 7))
+        .leafCard(cornerRadius: 7)
     }
 
     private var unplacedGroups: [(module: StatusBarModule, metrics: [StatusBarMetric])] {
@@ -242,8 +242,7 @@ struct StatusBarSettingsSection: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(width: 108, alignment: .leading)
-            .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).stroke(ForestPalette.border, lineWidth: 1))
+            .leafCard(cornerRadius: 7)
             .contentShape(Rectangle())
             .draggable("newlabel")
             .help(tr("拖到空位添加标签"))
@@ -269,7 +268,7 @@ struct StatusBarSettingsSection: View {
                             .background(
                                 selectedPaletteCategory == module
                                     ? ForestPalette.forest.opacity(0.24)
-                                    : ForestPalette.card,
+                                    : Color.primary.opacity(0.08),
                                 in: Capsule()
                             )
                             .overlay(
@@ -307,8 +306,7 @@ struct StatusBarSettingsSection: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(ForestPalette.border, lineWidth: 1))
+                        .leafCard(cornerRadius: 7)
                         .contentShape(Rectangle())
                         .draggable("metric:\(metric.rawValue)")
                         .help(metric.title)
@@ -370,8 +368,7 @@ private struct StatusBarPreviewView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 10)
         .onAppear { refreshPreview() }
         .onReceive(timer) { _ in refreshPreview() }
         .onChange(of: store.columns) { _, _ in refreshPreview() }

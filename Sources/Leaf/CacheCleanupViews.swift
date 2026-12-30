@@ -77,7 +77,7 @@ struct CacheApplicationReview: View {
                         .font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
                 }
             }
-            .padding(13).background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 13))
+            .padding(13).leafCard(cornerRadius: 13)
             .confirmationDialog(tr("正常退出这些应用？"), isPresented: $showQuitConfirmation, titleVisibility: .visible) {
                 Button(tr("退出应用")) { Task { await model.quitCacheApplicationsAndContinue() } }
                 Button(tr("取消"), role: .cancel) { }
@@ -139,7 +139,7 @@ struct CacheCleanupResultList: View {
                     }
                 }
             }.padding(.top, 8)
-        }.padding(13).background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 13))
+        }.padding(13).leafCard(cornerRadius: 13)
     }
 
     private func label(_ result: CacheCleanupItemResult) -> String {

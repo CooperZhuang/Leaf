@@ -168,8 +168,7 @@ struct AIPage: View {
                         .buttonStyle(.plain)
                         .disabled(model.isCleaningAI || model.isScanning)
                         .accessibilityAddTraits(selected ? .isSelected : [])
-                        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 13))
-                        .overlay(RoundedRectangle(cornerRadius: 13).stroke(ForestPalette.border, lineWidth: 1))
+                        .leafCard(cornerRadius: 13)
                         .contextMenu {
                             Button(tr("在 Finder 中显示")) { NSWorkspace.shared.activateFileViewerSelecting([record.url]) }
                             Button(tr("复制路径")) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(record.url.path, forType: .string) }
@@ -250,8 +249,7 @@ struct AIPage: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 12)
     }
 
     private var scanPrompt: some View {
@@ -284,8 +282,7 @@ struct AIPage: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 16)
     }
 
     private var noResults: some View {
@@ -309,8 +306,7 @@ struct AIPage: View {
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 14)
     }
 }
 
@@ -426,8 +422,7 @@ struct HistoryPage: View {
                         .font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk)
                 }
                 Spacer()
-            }.padding(14).background(ForestPalette.card.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(ForestPalette.border, lineWidth: 1))
+            }.padding(14).leafCard(cornerRadius: 14)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                 MetricCard(title: tr("清理"), value: String(format: tr("%d 次"), cleanupCount), detail: String(format: tr("%@ 已移入废纸篓"), formattedBytes(recoveredBytes)), symbol: "leaf", tint: ForestPalette.moss)
                 MetricCard(title: tr("优化"), value: String(format: tr("%d 次"), optimizationCount), detail: tr("系统维护操作记录"), symbol: "sparkle", tint: ForestPalette.straw)
@@ -460,8 +455,7 @@ struct HistoryPage: View {
                         Divider().overlay(ForestPalette.border)
                     }
                 }
-                .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 13))
-                .overlay(RoundedRectangle(cornerRadius: 13).stroke(ForestPalette.border, lineWidth: 1))
+                .leafCard(cornerRadius: 13)
             }
         }
     }
@@ -727,7 +721,7 @@ private struct MenuAccessoryBatteryRow: View {
                 fallbackColor: tint
             )
                 .frame(width: 44, height: 44)
-                .background(ForestPalette.window.opacity(0.3), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(model.accessoryName(for: accessory))
@@ -955,8 +949,7 @@ struct FanRestoreControl: View {
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .multilineTextAlignment(.center)
                     .frame(width: 52, height: 28)
-                    .background(ForestPalette.fog.opacity(0.9), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(ForestPalette.border, lineWidth: 1))
+                    .leafCard(cornerRadius: 8)
                     .focused($isEditingMinutes)
                     .accessibilityLabel(tr("定时关闭分钟数"))
                     .onSubmit { commitMinutes() }
@@ -1049,7 +1042,7 @@ private struct CustomFanRuleControl: View {
             }
         }
         .padding(10)
-        .background(ForestPalette.fog.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+        .leafCard(cornerRadius: 10, showsBorder: false)
         .onAppear { loadRule() }
         .onChange(of: model.customFanRule) { _, _ in loadRule() }
     }
@@ -1067,8 +1060,7 @@ private struct CustomFanRuleControl: View {
                 Text(unit).font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk)
             }
             .padding(.horizontal, 8).padding(.vertical, 7)
-            .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(ForestPalette.border, lineWidth: 1))
+            .leafCard(cornerRadius: 8)
             .disabled(model.isAdjustingFans)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1198,7 +1190,7 @@ private struct MenuPopoverTile<MenuContent: View>: View {
         }
         .buttonStyle(.plain)
         .popover(isPresented: $open, arrowEdge: .top) {
-            menu().background(ForestPalette.card)
+            menu()
         }
     }
 }
@@ -1217,13 +1209,13 @@ private struct MenuIconTile: View {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(active ? Color.white : tint)
                     .frame(width: 40, height: 40)
-                    .background(active ? tint : tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 14))
+                    .background(active ? tint : Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 if showsChevron {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 7, weight: .bold))
                         .foregroundStyle(tint)
                         .padding(2)
-                        .background(ForestPalette.card, in: Circle())
+                        .background(Color.primary.opacity(0.08), in: Circle())
                         .offset(x: 4, y: 4)
                 }
             }

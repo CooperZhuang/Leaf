@@ -86,14 +86,63 @@ struct GlassCardSurface: ViewModifier {
     var tint: Color?
 
     func body(content: Content) -> some View {
+        content.leafCard(cornerRadius: cornerRadius, tint: tint, tintOpacity: tint == nil ? 0.34 : 0.22)
+    }
+}
+
+/// Content-layer card surface. Standard materials carry the depth and adapt
+/// to light/dark, Reduce Transparency and Increase Contrast; the palette tint
+/// only keeps the forest/moonlit identity. Liquid Glass is never used here.
+struct LeafCardSurface: ViewModifier {
+    var cornerRadius: CGFloat = 14
+    var tint: Color?
+    var tintOpacity: CGFloat = 0.30
+    var showsBorder = true
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        // Content-layer surfaces use standard materials, never Liquid Glass.
-        // The material resolves light/dark and accessibility settings itself;
-        // the palette tint only keeps the forest/moonlit color identity.
         content
-            .background((tint ?? ForestPalette.card).opacity(tint == nil ? 0.34 : 0.22), in: shape)
+            .background((tint ?? ForestPalette.card).opacity(tint == nil ? 0.34 : tintOpacity), in: shape)
             .background(.regularMaterial, in: shape)
-            .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 1))
+            .overlay {
+                if showsBorder {
+                    shape.strokeBorder(ForestPalette.border, lineWidth: 1)
+                }
+            }
+    }
+}
+
+extension View {
+    func leafCard(cornerRadius: CGFloat = 14,
+                  tint: Color? = nil,
+                  tintOpacity: CGFloat = 0.30,
+                  showsBorder: Bool = true) -> some View {
+        modifier(LeafCardSurface(cornerRadius: cornerRadius, tint: tint, tintOpacity: tintOpacity, showsBorder: showsBorder))
+    }
+
+    /// Functional-layer control surface: Liquid Glass on macOS 26+, with the
+    /// palette fallback kept for earlier systems so layout does not shift.
+    @ViewBuilder
+    func leafControlSurface<S: InsettableShape>(_ shape: S,
+                                                fallback: Color = ForestPalette.fog,
+                                                showsBorder: Bool = true) -> some View {
+        if #available(macOS 26.0, *) {
+            self
+                .background { Color.clear.glassEffect(.regular.interactive(), in: shape) }
+                .overlay {
+                    if showsBorder {
+                        shape.strokeBorder(ForestPalette.border.opacity(0.6), lineWidth: 0.5)
+                    }
+                }
+        } else {
+            self
+                .background(fallback, in: shape)
+                .overlay {
+                    if showsBorder {
+                        shape.strokeBorder(ForestPalette.border, lineWidth: 1)
+                    }
+                }
+        }
     }
 }
 
@@ -173,8 +222,7 @@ struct FeatureTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 14)
     }
 }
 
@@ -195,8 +243,7 @@ struct FeatureRow: View {
             Text(trailing).font(.system(size: 10, weight: .medium)).foregroundStyle(ForestPalette.secondaryInk)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 13))
-        .overlay(RoundedRectangle(cornerRadius: 13).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 13)
     }
 }
 
@@ -225,8 +272,7 @@ struct EmptyStateCard: View {
             Text(detail).font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk).multilineTextAlignment(.center).frame(maxWidth: 400)
         }
         .frame(maxWidth: .infinity).padding(28)
-        .background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 16)
     }
 }
 
@@ -258,8 +304,7 @@ struct LeafSelect<ID: Hashable>: View {
             .foregroundStyle(ForestPalette.ink)
             .padding(.horizontal, 12)
             .frame(minWidth: 132, minHeight: 30)
-            .background(ForestPalette.fog.opacity(0.92), in: RoundedRectangle(cornerRadius: 9))
-            .overlay(RoundedRectangle(cornerRadius: 9).stroke(ForestPalette.forest.opacity(open ? 0.55 : 0.22), lineWidth: 1))
+            .leafControlSurface(RoundedRectangle(cornerRadius: 9, style: .continuous), fallback: ForestPalette.fog.opacity(0.92))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -284,13 +329,12 @@ struct LeafSelect<ID: Hashable>: View {
                         }
                         .padding(.horizontal, 8)
                         .frame(minWidth: 168, minHeight: 30)
-                        .background(selected ? ForestPalette.forest.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
+                        .background(selected ? Color.primary.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 7))
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(6)
-            .background(ForestPalette.card)
             .presentationCompactAdaptation(.popover)
         }
     }
@@ -344,20 +388,15 @@ struct LeafSegments<ID: Hashable>: View {
                 Button { selection = choice.id } label: {
                     Text(choice.title)
                         .font(.system(size: 11, weight: selected ? .semibold : .medium))
-                        .foregroundStyle(selected ? Color.white : ForestPalette.ink)
+                        .foregroundStyle(selected ? ForestPalette.ink : ForestPalette.ink.opacity(0.78))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                         .frame(height: 28)
                         .background {
                             if selected {
-                                if #available(macOS 26.0, *) {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(ForestPalette.forest.opacity(0.85))
-                                } else {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(ForestPalette.forest)
-                                }
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Color.primary.opacity(0.14))
                             }
                         }
                 }
@@ -367,22 +406,7 @@ struct LeafSegments<ID: Hashable>: View {
             }
         }
         .padding(3)
-        .background {
-            if #available(macOS 26.0, *) {
-                Color.clear.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            } else {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ForestPalette.fog.opacity(0.8))
-            }
-        }
-        .overlay {
-            if #available(macOS 26.0, *) {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(ForestPalette.border, lineWidth: 0.5)
-            } else {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(ForestPalette.border, lineWidth: 1)
-            }
-        }
+        .leafControlSurface(RoundedRectangle(cornerRadius: 16, style: .continuous), fallback: ForestPalette.fog.opacity(0.8))
         .opacity(isEnabled ? 1 : 0.55)
     }
 }

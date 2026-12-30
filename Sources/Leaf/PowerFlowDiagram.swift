@@ -73,7 +73,7 @@ struct PowerFlowDiagram: View {
                         .foregroundStyle(ForestPalette.ink)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(ForestPalette.menuCard, in: Capsule())
+                        .background(Color.primary.opacity(0.08), in: Capsule())
                         .position(label.point)
                 }
             }

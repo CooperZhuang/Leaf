@@ -285,7 +285,6 @@ struct SystemToolPreferences: View {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
             }.buttonStyle(.plain).font(.system(size: 11))
         }
-        .padding(16).background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 13))
-        .overlay(RoundedRectangle(cornerRadius: 13).stroke(ForestPalette.border, lineWidth: 1))
+        .padding(16).leafCard(cornerRadius: 13)
     }
 }

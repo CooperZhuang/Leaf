@@ -61,7 +61,7 @@ struct SettingsPage: View {
         VStack(alignment: .leading, spacing: 24) {
             Text(tr("设置")).font(.system(size: 24, weight: .semibold))
             HStack(alignment: .top, spacing: 32) {
-                sidebar.frame(width: 170)
+                sidebar
                 VStack(alignment: .leading, spacing: 7) {
                     Text(category.title).font(.system(size: 20, weight: .medium))
                     Text(category.detail).font(.system(size: 12)).foregroundStyle(ForestPalette.secondaryInk)
@@ -99,12 +99,35 @@ struct SettingsPage: View {
                     Label(item.title, systemImage: item.symbol)
                         .font(.system(size: 13, weight: category == item ? .medium : .regular))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 13).padding(.vertical, 12)
-                        .background(category == item ? ForestPalette.card : .clear, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(category == item ? ForestPalette.border : .clear, lineWidth: 1))
+                        .background {
+                            if category == item {
+                                if #available(macOS 26.0, *) {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .fill(Color.primary.opacity(0.12))
+                                } else {
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(ForestPalette.card)
+                                }
+                            }
+                        }
+                        .overlay {
+                            if category == item {
+                                if #available(macOS 26.0, *) {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5)
+                                } else {
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(ForestPalette.border, lineWidth: 1)
+                                }
+                            }
+                        }
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityAddTraits(category == item ? [.isSelected] : [])
             }
         }
+        .padding(6)
+        .frame(width: 170)
+        .modifier(SettingsSidebarSurface())
     }
 
     private var generalSettings: some View {
@@ -287,6 +310,23 @@ struct SettingsPage: View {
             Spacer()
             Text(status).font(.system(size: 11)).foregroundStyle(ForestPalette.secondaryInk)
             Button(tr("打开设置")) { preferences.openSettings(pane) }
+        }
+    }
+}
+
+/// The settings sidebar is part of the functional layer: a floating glass
+/// column on macOS 26+, with the palette card fallback on earlier systems.
+private struct SettingsSidebarSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        if #available(macOS 26.0, *) {
+            content
+                .glassEffect(.regular, in: shape)
+                .overlay(shape.strokeBorder(ForestPalette.border.opacity(0.5), lineWidth: 0.5))
+        } else {
+            content
+                .background(ForestPalette.card.opacity(0.85), in: shape)
+                .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 0.5))
         }
     }
 }

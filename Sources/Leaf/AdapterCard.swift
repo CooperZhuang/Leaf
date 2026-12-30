@@ -274,7 +274,6 @@ private struct AdapterEditorSheet: View {
         }
         .padding(18)
         .frame(width: 420)
-        .background(ForestPalette.window)
         .onAppear(perform: load)
     }
 
@@ -327,12 +326,8 @@ private struct LabeledField: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.system(size: 9, weight: .medium)).foregroundStyle(ForestPalette.secondaryInk)
             TextField(placeholder, text: $text)
-                .textFieldStyle(.plain)
+                .textFieldStyle(.roundedBorder)
                 .font(.system(size: 11))
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .background(ForestPalette.fog.opacity(0.86), in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(ForestPalette.forest.opacity(0.22), lineWidth: 1))
         }
     }
 }

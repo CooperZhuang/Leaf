@@ -229,8 +229,7 @@ struct ActivityHeatmapCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ForestPalette.card.opacity(0.78), in: RoundedRectangle(cornerRadius: 15))
-        .overlay(RoundedRectangle(cornerRadius: 15).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 15)
     }
 }
 

@@ -178,16 +178,20 @@ private struct FeatureNavigationBar: View {
                         Button { select(section) } label: {
                             Text(section == .analyze ? tr("磁盘") : section.title)
                                 .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(selected ? .white : ForestPalette.ink.opacity(0.76))
+                                .foregroundStyle(selected ? selectedTabInk : ForestPalette.ink.opacity(0.76))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .padding(.horizontal, 8)
                                 .frame(minWidth: 40, maxWidth: .infinity, minHeight: 36)
                                 .background {
                                     if selected {
-                                        itemShape.fill(ForestPalette.forest)
+                                        if #available(macOS 26.0, *) {
+                                            Color.clear.glassEffect(.regular.interactive(), in: itemShape)
+                                        } else {
+                                            itemShape.fill(ForestPalette.forest)
+                                        }
                                     } else if hoveredSection == section {
-                                        itemShape.fill(ForestPalette.forest.opacity(0.08))
+                                        itemShape.fill(Color.primary.opacity(0.08))
                                     }
                                 }
                                 .contentShape(itemShape)
@@ -222,10 +226,18 @@ private struct FeatureNavigationBar: View {
         let selected = selection == section
         return Button { select(section) } label: {
             Image(systemName: symbol).font(.system(size: 15, weight: .medium))
-                .foregroundStyle(selected ? ForestPalette.ink : ForestPalette.ink.opacity(0.7))
+                .foregroundStyle(selected ? ForestPalette.forest : ForestPalette.ink.opacity(0.7))
                 .frame(width: 36, height: 36)
                 .background {
-                    itemShape.fill(ForestPalette.forest.opacity(selected ? 0.14 : hoveredSection == section ? 0.08 : 0))
+                    if selected {
+                        if #available(macOS 26.0, *) {
+                            Color.clear.glassEffect(.regular.interactive(), in: itemShape)
+                        } else {
+                            itemShape.fill(ForestPalette.forest.opacity(0.14))
+                        }
+                    } else if hoveredSection == section {
+                        itemShape.fill(Color.primary.opacity(0.08))
+                    }
                 }
                 .contentShape(itemShape)
         }
@@ -249,6 +261,15 @@ private struct FeatureNavigationBar: View {
     }
 }
 
+/// Selected tab text stays primary on glass so it works in both light and dark
+/// appearances; earlier systems keep white text over the solid accent pill.
+private var selectedTabInk: Color {
+    if #available(macOS 26.0, *) {
+        return ForestPalette.ink
+    }
+    return .white
+}
+
 private struct NavigationPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.65 : 1)
@@ -262,9 +283,8 @@ private struct NavigationGlassSurface: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         if #available(macOS 26.0, *) {
             content
-                .background(ForestPalette.card.opacity(0.22), in: shape)
                 .glassEffect(.regular, in: shape)
-                .overlay(shape.strokeBorder(ForestPalette.border.opacity(0.55), lineWidth: 0.5))
+                .overlay(shape.strokeBorder(ForestPalette.border.opacity(0.5), lineWidth: 0.5))
         } else {
             content
                 .background(ForestPalette.card.opacity(0.85), in: shape)

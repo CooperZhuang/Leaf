@@ -82,8 +82,7 @@ struct AnalyzePage: View {
                 Button(tr("选择文件夹")) { model.chooseFolderAndAnalyze() }
             } label: { Label(tr("选择位置"), systemImage: "folder") }
                 .menuStyle(.borderlessButton).fixedSize().padding(.horizontal, 13).padding(.vertical, 10)
-                .background(ForestPalette.card, in: Capsule())
-                .overlay(Capsule().stroke(ForestPalette.border, lineWidth: 1))
+                .leafControlSurface(Capsule(), fallback: ForestPalette.card)
                 .disabled(model.isTrashingDiskEntry || model.isAnalyzingDisk)
         }
     }
@@ -136,8 +135,7 @@ struct AnalyzePage: View {
             .foregroundStyle(ForestPalette.secondaryInk).padding(.horizontal, 24).padding(.bottom, 20)
         }
         .frame(height: 380)
-        .background(ForestPalette.card.opacity(0.72), in: RoundedRectangle(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(ForestPalette.border, lineWidth: 1))
+        .leafCard(cornerRadius: 22)
     }
 
     private var filePanel: some View {
@@ -190,7 +188,7 @@ struct AnalyzePage: View {
                 .accessibilityLabel(tr("文件操作") + " " + entry.name).disabled(model.isTrashingDiskEntry || model.isAnalyzingDisk)
         }
         .padding(.horizontal, 9).padding(.vertical, 9)
-        .background(hovered == entry.url ? ForestPalette.card : .clear, in: RoundedRectangle(cornerRadius: 10))
+        .background(hovered == entry.url ? Color.primary.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 10))
         .onHover { hovered = $0 ? entry.url : nil }
         .contextMenu { DiskEntryMenu(entry: entry, trash: requestTrash) }
         .help(entry.url.path + (entry.isCalculating ? " · " + tr("计算中") : ""))

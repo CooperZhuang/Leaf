@@ -49,8 +49,7 @@ struct SoftwarePage: View {
 
 extension View {
     func leafPanel() -> some View {
-        background(ForestPalette.card.opacity(0.76), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(ForestPalette.border, lineWidth: 1))
+        leafCard(cornerRadius: 16)
     }
 }
 

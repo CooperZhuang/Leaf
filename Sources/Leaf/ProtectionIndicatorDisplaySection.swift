@@ -16,7 +16,6 @@ struct ProtectionIndicatorDisplaySection: View {
     }
 
     var body: some View {
-        let cardShape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(tr("菜单栏权限指示器"))
@@ -90,9 +89,7 @@ struct ProtectionIndicatorDisplaySection: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 15)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ForestPalette.card, in: cardShape)
-            .overlay(cardShape.strokeBorder(ForestPalette.border, lineWidth: 1))
-            .shadow(color: Color.black.opacity(0.03), radius: 5, x: 0, y: 2)
+            .leafCard(cornerRadius: 18)
         }
         .onAppear { hider.refreshStatus() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -221,7 +218,7 @@ struct ProtectionIndicatorDisplaySection: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(ForestPalette.clay.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .leafCard(cornerRadius: 12, tint: ForestPalette.clay, tintOpacity: 0.08, showsBorder: false)
         }
 
         if !hider.isAccessibilityTrusted {
@@ -242,7 +239,7 @@ struct ProtectionIndicatorDisplaySection: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .background(ForestPalette.forest.opacity(0.03), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .leafCard(cornerRadius: 12, tint: ForestPalette.forest, tintOpacity: 0.03, showsBorder: false)
         }
     }
 

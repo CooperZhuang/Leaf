@@ -657,7 +657,13 @@ struct DisplayPage: View {
         .padding(.horizontal, 15)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(active ? tint.opacity(0.065) : ForestPalette.card, in: shape)
+        .background {
+            if active {
+                shape.fill(tint.opacity(0.065))
+            } else {
+                shape.fill(.regularMaterial)
+            }
+        }
         .overlay(shape.strokeBorder(active ? tint.opacity(0.32) : ForestPalette.border, lineWidth: 1))
         .shadow(color: Color.black.opacity(0.03), radius: 5, x: 0, y: 2)
     }
@@ -691,8 +697,15 @@ struct DisplayPage: View {
                     }
                     .foregroundStyle(ForestPalette.ink)
                     .padding(14).frame(maxWidth: .infinity, minHeight: 70)
-                    .background(selected ? ForestPalette.forest.opacity(0.12) : ForestPalette.card,
-                                in: RoundedRectangle(cornerRadius: 18))
+                    .background {
+                        if selected {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(ForestPalette.forest.opacity(0.12))
+                        } else {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(.regularMaterial)
+                        }
+                    }
                     .overlay(RoundedRectangle(cornerRadius: 18)
                         .strokeBorder(selected ? ForestPalette.forest.opacity(0.55) : ForestPalette.border, lineWidth: 1))
                     .contentShape(RoundedRectangle(cornerRadius: 18))
@@ -768,7 +781,7 @@ struct DisplayPage: View {
         .padding(.vertical, 20)
         .background {
             ZStack {
-                shape.fill(ForestPalette.card)
+                shape.fill(.regularMaterial)
                 shape.fill(
                     LinearGradient(
                         colors: [

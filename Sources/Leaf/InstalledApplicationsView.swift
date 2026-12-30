@@ -224,7 +224,7 @@ struct InstalledApplicationsView: View {
                                 .help(t("在 Finder 中显示", "Reveal in Finder"))
                         }
                     }
-                }.padding(13).background(ForestPalette.card, in: RoundedRectangle(cornerRadius: 12)).disabled(controller.isBusy)
+                }.padding(13).leafCard(cornerRadius: 12).disabled(controller.isBusy)
             }
             HStack {
                 Text(t("大小为逻辑大小；废纸篓中的项目仍会占用空间。", "Sizes are logical. Items in the Trash still use disk space.")).font(.caption).foregroundStyle(.secondary)

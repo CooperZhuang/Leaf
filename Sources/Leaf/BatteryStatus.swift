@@ -359,23 +359,9 @@ struct BatteryStatusCard: View {
     }
 }
 
-/// Render the glass in a separate background container. The tall battery card's
-/// labels and power-flow diagram stay above the material's rendering group.
 private struct BatteryGlassSurface: ViewModifier {
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        content
-            .background {
-                if #available(macOS 26.0, *) {
-                    GlassEffectContainer(spacing: 0) {
-                        shape.fill(ForestPalette.card.opacity(0.34))
-                            .glassEffect(.regular, in: shape)
-                    }
-                } else {
-                    shape.fill(ForestPalette.card)
-                }
-            }
-            .overlay(shape.strokeBorder(ForestPalette.border, lineWidth: 0.8))
+        content.leafCard(cornerRadius: 14)
     }
 }
 
@@ -579,6 +565,6 @@ private struct BatteryStatLine: View {
         .foregroundStyle(ForestPalette.ink)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(ForestPalette.card.opacity(0.72), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .leafCard(cornerRadius: 16)
     }
 }

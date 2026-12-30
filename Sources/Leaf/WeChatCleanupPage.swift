@@ -394,8 +394,7 @@ struct WeChatCleanupView: View {
         Label(tr("微信运行中也可扫描；清理时会跳过正在使用或已经变化的附件。"), systemImage: "info.circle")
             .font(.system(size: 11, weight: .medium)).foregroundStyle(ForestPalette.secondaryInk)
             .padding(.horizontal, 14).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
-            .background(ForestPalette.forest.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ForestPalette.border, lineWidth: 1))
+            .leafCard(cornerRadius: 12, tint: ForestPalette.forest, tintOpacity: 0.06)
     }
 
     private var summary: some View {
@@ -507,8 +506,7 @@ struct WeChatCleanupView: View {
                 Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold))
             }
             .foregroundStyle(ForestPalette.ink).padding(.horizontal, 10).frame(height: 29)
-            .background(ForestPalette.fog.opacity(0.6), in: Capsule())
-            .overlay(Capsule().stroke(ForestPalette.border, lineWidth: 1))
+            .leafControlSurface(Capsule(), fallback: ForestPalette.fog.opacity(0.6))
         }.menuStyle(.borderlessButton).fixedSize()
     }
 
@@ -624,8 +622,7 @@ struct WeChatCleanupView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(ForestPalette.straw.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(ForestPalette.straw.opacity(0.16), lineWidth: 1))
+                .leafCard(cornerRadius: 12, tint: ForestPalette.straw, tintOpacity: 0.08)
             }
             DisclosureGroup {
                 ForEach(Array(model.inaccessible.prefix(30).enumerated()), id: \.offset) { _, path in

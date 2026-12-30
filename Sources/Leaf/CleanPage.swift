@@ -223,7 +223,7 @@ struct CleanPage: View {
                 Button(tr("清理所选缓存")) { confirm = true }.buttonStyle(PrimaryButtonStyle()).disabled(model.selectedCleanItems.isEmpty)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(ForestPalette.fog.opacity(0.30), in: RoundedRectangle(cornerRadius: 12))
+            .leafCard(cornerRadius: 12, showsBorder: false)
             .padding(.horizontal, 10).padding(.vertical, 8)
             .disabled(busy)
             Divider()
@@ -256,7 +256,7 @@ struct CleanPage: View {
                 Spacer(minLength: 0)
                 Text("\(entries.count)").font(.system(size: 10)).foregroundStyle(ForestPalette.secondaryInk)
             }.padding(.horizontal, 10).padding(.vertical, 10).contentShape(Rectangle())
-                .background(category == value ? ForestPalette.card : .clear, in: RoundedRectangle(cornerRadius: 9))
+                .background(category == value ? Color.primary.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 9))
         }.buttonStyle(.plain).accessibilityAddTraits(category == value ? [.isSelected] : [])
             .contextMenu {
                 if let value { Button(tr("不再清理此分类")) { model.excludeCleanCategory(value) }.disabled(busy) }
